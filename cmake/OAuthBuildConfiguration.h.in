@@ -1,0 +1,9 @@
+#pragma once
+#cmakedefine01 DAYMARK_GOOGLE_DIRECT_LOGIN_VERIFIED
+#cmakedefine01 DAYMARK_MICROSOFT_DIRECT_LOGIN_VERIFIED
+// Public application registration data, never user access or refresh tokens.
+namespace daymark::build_configuration {
+inline constexpr const char* googleClientId = "@DAYMARK_GOOGLE_CLIENT_ID@";
+inline constexpr const char* googleClientSecret = "@DAYMARK_GOOGLE_CLIENT_SECRET@";
+inline constexpr const char* microsoftClientId = "@DAYMARK_MICROSOFT_CLIENT_ID@";
+}

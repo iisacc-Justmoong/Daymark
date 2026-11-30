@@ -1,0 +1,3717 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:b3ef7543690e08bdd6360e8d230bc6869998196bf723c787e9ba8cd9539d4ba5",
+  "project": {
+    "id": "urn:iisacc:project:Product%2F.Deprecated%2FDaymark",
+    "name": "Daymark",
+    "root": "Product/.Deprecated/Daymark",
+    "kind": "product"
+  },
+  "source": {
+    "path": "docs/Specification.md",
+    "sha256": "adf6aa5ed50f76fadd11a078e106a7f2fa07f1506a1cccba20f16cacdca49599",
+    "bytes": 81668,
+    "line_count": 959,
+    "encoding": "utf-8",
+    "language": "mixed"
+  },
+  "document": {
+    "title": "Daymark application foundation",
+    "role": "guide",
+    "authority": "markdown_source"
+  },
+  "blocks": [
+    {
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# Daymark application foundation\n",
+      "level": 1,
+      "title": "Daymark application foundation",
+      "id": "b000001"
+    },
+    {
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n",
+      "id": "b000002"
+    },
+    {
+      "kind": "heading",
+      "start_line": 3,
+      "end_line": 3,
+      "raw": "## macOS 앱 아이콘 계약\n",
+      "level": 2,
+      "title": "macOS 앱 아이콘 계약",
+      "id": "b000003"
+    },
+    {
+      "kind": "blank",
+      "start_line": 4,
+      "end_line": 4,
+      "raw": "\n",
+      "id": "b000004"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 5,
+      "end_line": 7,
+      "raw": "Finder용 앱 아이콘은 원본 그림을 중앙 80% 영역에 배치하고 그림 너비의\n22.5% 반경으로 모서리를 둥글게 만든다. 바깥 여백과 둥근 모서리는 투명하며\n원본 PNG는 유지한다. 모든 ICNS 해상도는 같은 계약을 따른다.\n",
+      "id": "b000005"
+    },
+    {
+      "kind": "blank",
+      "start_line": 8,
+      "end_line": 8,
+      "raw": "\n",
+      "id": "b000006"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 9,
+      "end_line": 13,
+      "raw": "사용자에게 표시하는 제품 이름은 Daymark이다. 독립 앱으로 배포할 예정이며\nAccountManager를 통한 라이선스 검사나 iisacc 계정 로그인을 요구하지 않는다.\n현재 개발 번들은 작업 공간의 SDK\n라이브러리와 글꼴 경로에 의존하므로 독립 배포 패키지에는 런타임과 리소스\n구성이 추가로 필요하다.\n",
+      "id": "b000007"
+    },
+    {
+      "kind": "blank",
+      "start_line": 14,
+      "end_line": 14,
+      "raw": "\n",
+      "id": "b000008"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 15,
+      "end_line": 21,
+      "raw": "앱은 첫 화면에서 Daymark 자체 저장소를 열고 현재 날짜의 캘린더를 표시한다.\n계정 연결은 Preference의 Accounts에서만 시작한다. macOS의 Google 연결은 사용자가\n인터넷 계정에 추가하고 명시적으로 선택한 시스템 캘린더 원본을 사용한다. iCloud와\nOutlook의 기존 직접 연결은 유지한다. 계정이 없어도 Daymark 일정과 작업을 생성·편집할 수 있다.\n쓰기 권한이 없는 외부 캘린더와 버전 또는 안전한 반복 범위가 없는 외부 작업은 읽기\n전용으로 표시한다. 직접 인증의 Outlook To Do 작업은 계정별 별도\n목록으로 표시한다.\n",
+      "id": "b000009"
+    },
+    {
+      "kind": "blank",
+      "start_line": 22,
+      "end_line": 22,
+      "raw": "\n",
+      "id": "b000010"
+    },
+    {
+      "kind": "heading",
+      "start_line": 23,
+      "end_line": 23,
+      "raw": "### macOS Google 시스템 캘린더 계약\n",
+      "level": 3,
+      "title": "macOS Google 시스템 캘린더 계약",
+      "id": "b000011"
+    },
+    {
+      "kind": "blank",
+      "start_line": 24,
+      "end_line": 24,
+      "raw": "\n",
+      "id": "b000012"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 25,
+      "end_line": 32,
+      "raw": "Google 연결은 Daymark의 Google OAuth 설정이나 이전 토큰을 사용하지 않는다. macOS의\n캘린더 전체 접근 권한을 요청하고, 사용자가 인터넷 계정에서 Google로 추가한 원본을\n목록에서 직접 선택한다. 시스템 원본의 이름만으로 Google 계정을 추정하지 않는다.\n선택한 원본의 일정만 읽고 쓸 수 있으며, 읽기 전용 속성과 기존 일정 데이터를 보존한다.\n원본 식별자는 로컬에 보관하여 같은 원본을 다시 연결한다. 원본이 사라지거나 권한이\n없으면 다른 원본으로 대체하지 않고 재연결을 안내한다. Google Tasks 또는 macOS\n미리 알림은 이 캘린더 연결에 포함되지 않는다. 명시적인 전체 계정 연결 해제는 저장된\n원본 선택도 지운다. Google 외의 iCloud와 Outlook 연결 방식은 변경하지 않는다.\n",
+      "id": "b000013"
+    },
+    {
+      "kind": "blank",
+      "start_line": 33,
+      "end_line": 33,
+      "raw": "\n",
+      "id": "b000014"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 34,
+      "end_line": 38,
+      "raw": "Preference 창의 좌측 탐색은 LVUI 메뉴 항목으로 구성한다. General, Appearance,\nEvents & Tasks, Accounts, Calendars & Lists, Availability, Advanced의\n각 항목은 LVUI 아이콘과 접근 가능한 이름을 표시하며 해당 설정 페이지를 연다.\n선택 표시는 현재 페이지와 일치하고, 외부에서 Accounts로 이동해도 갱신된다.\n항목은 키보드 포커스와 실행을 지원한다.\n",
+      "id": "b000015"
+    },
+    {
+      "kind": "blank",
+      "start_line": 39,
+      "end_line": 39,
+      "raw": "\n",
+      "id": "b000016"
+    },
+    {
+      "kind": "heading",
+      "start_line": 40,
+      "end_line": 40,
+      "raw": "## 달력 화면 계약\n",
+      "level": 2,
+      "title": "달력 화면 계약",
+      "id": "b000017"
+    },
+    {
+      "kind": "blank",
+      "start_line": 41,
+      "end_line": 41,
+      "raw": "\n",
+      "id": "b000018"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 42,
+      "end_line": 55,
+      "raw": "대상은 macOS와 Windows 데스크톱이다. [주간](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Calendar?node-id=24-1239),\n[일간](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Calendar?node-id=24-1723),\n[월간](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Calendar?node-id=24-2077),\n[연간](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Calendar?node-id=24-2512),\n[빠른 추가](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Calendar?node-id=24-4119)\n화면의 구성과 LVUI 토큰을 기준으로 한다. 기준 콘텐츠 영역은 1600×960 논리 픽셀이다.\n공통 강조색은 LVUI `Accent/Red`이다. 기본 동작과 선택·포커스, 오늘 날짜와\n현재 시간, 빠른 입력의 강조 표시는 이 팔레트를 사용한다. 캘린더를\n구별하는 색상은 공통 강조색과 별도로 유지한다.\n사이드바 Accounts 제목의 `+`는 창 강조색을 상속하는 LVUI 텍스트 버튼이며,\n누르면 Preference의 Accounts 탭에서 캘린더 연결 계정 선택을 연다. Preference가\n다른 탭에 이미 열려 있어도 Accounts로 전환하고 창을 앞으로 가져온다. 이 동작은\n캘린더를 생성하지 않으며, Daymark 캘린더 생성은 Preference의 Calendars & Lists에서\n계속 제공한다. 계정 선택을 취소하거나 창을 열지 못해도 기존 일정과 연결은 유지한다.\n",
+      "id": "b000019"
+    },
+    {
+      "kind": "blank",
+      "start_line": 56,
+      "end_line": 56,
+      "raw": "\n",
+      "id": "b000020"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 57,
+      "end_line": 63,
+      "raw": "사이드 월간 달력은 지정된 영역 안에 7열과 6주를 모두 표시하며 날짜 영역에\n스크롤이 생기지 않는다. 이전·다음 달 이동과 날짜 선택은 기존대로 동작한다.\n새 작업 공간에는 Daymark 캘린더를 기본 생성하지 않으며, 일정·작업 작성이나\n빈 시간 검색도 캘린더를 암묵적으로 만들지 않는다. 로컬 캘린더가 없으면\n사이드바에 빈 Daymark 그룹을 표시하지 않는다. 쓰기 가능한 대상이 없을 때는\n캘린더를 만들거나 계정을 연결하도록 안내하며, 사용자가 이미 만든 캘린더와\n일정은 그대로 보존한다.\n",
+      "id": "b000021"
+    },
+    {
+      "kind": "blank",
+      "start_line": 64,
+      "end_line": 64,
+      "raw": "\n",
+      "id": "b000022"
+    },
+    {
+      "kind": "heading",
+      "start_line": 65,
+      "end_line": 65,
+      "raw": "### 기본 생성 설정 계약\n",
+      "level": 3,
+      "title": "기본 생성 설정 계약",
+      "id": "b000023"
+    },
+    {
+      "kind": "blank",
+      "start_line": 66,
+      "end_line": 66,
+      "raw": "\n",
+      "id": "b000024"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 67,
+      "end_line": 78,
+      "raw": "General의 기본 캘린더는 이름이 아닌 고유 식별자로 저장한다. 사용자는 쓰기\n가능한 캘린더 중 하나 또는 자동 선택을 고를 수 있다. 지정한 기본 대상이 나중에\n사라지거나 읽기 전용이 되면 다른 대상에 조용히 저장하지 않고 선택을 요청한다.\n쓰기 가능한 대상이 없을 때는 로컬 캘린더를 만들거나 계정 추가로 이동할 수 있다.\n기본 일정 길이는 새 일정 초안에만 적용하며 기존 일정과 사용자가 직접 수정한\n초안은 변경하지 않는다. 설정은 로컬 작업 공간에 저장하고 재개할 때 복원한다.\n기본 작업 목록은 Daymark 캘린더 또는 명시적으로 선택한 서버 계정의 작업\n목록 식별자로 저장한다. 저장된 목록이 없거나 계정 일치 확인이 필요한 경우\n기존 선택·확인 절차를 거치며 다른 목록에 조용히 쓰지 않는다.\nEvents & Tasks의 생성 후 오늘로 이동은 사용자가 켠 경우 새 일정이나 작업의\n저장이 실제로 확인된 뒤에만 적용한다. 편집, 취소, 저장 실패 및 진행 중인 외부\n요청은 현재 선택 날짜를 바꾸지 않는다.\n",
+      "id": "b000025"
+    },
+    {
+      "kind": "blank",
+      "start_line": 79,
+      "end_line": 79,
+      "raw": "\n",
+      "id": "b000026"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 80,
+      "end_line": 84,
+      "raw": "Advanced의 표시 시간대 덮어쓰기는 사용자가 선택한 IANA 시간대를 저장하고\n달력의 날짜·시각 표시와 빈 시간 계산에 사용한다. 끄면 세션이 시작된 시스템\n시간대로 돌아가며 이전 선택은 보존한다. 표시에 사용한 시간대는 원본 일정의\n시각이나 시간대를 수정하지 않고 열린 초안의 해석도 변경하지 않는다. 저장할 수\n없는 시간대는 거절하며 계정과 일정은 유지한다.\n",
+      "id": "b000027"
+    },
+    {
+      "kind": "blank",
+      "start_line": 85,
+      "end_line": 85,
+      "raw": "\n",
+      "id": "b000028"
+    },
+    {
+      "kind": "heading",
+      "start_line": 86,
+      "end_line": 86,
+      "raw": "### 날씨 기능 제거와 기존 데이터 보존 계약\n",
+      "level": 3,
+      "title": "날씨 기능 제거와 기존 데이터 보존 계약",
+      "id": "b000029"
+    },
+    {
+      "kind": "blank",
+      "start_line": 87,
+      "end_line": 87,
+      "raw": "\n",
+      "id": "b000030"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 88,
+      "end_line": 92,
+      "raw": "날씨 설정, 캘린더 예보, 날씨 서비스 호출 및 기기의 현재 위치 조회는 제공하지 않는다.\n새 작업 공간에는 날씨 설정 테이블을 만들지 않는다. 기존 작업 공간에 남은 날씨\n설정 데이터는 읽거나 수정하거나 삭제하지 않으며 일정과 다른 설정은 정상적으로 연다.\n일정의 주소를 표시하는 지도 미리보기는 독립 기능으로 유지하며 기기의 현재 위치를\n요청하지 않는다.\n",
+      "id": "b000031"
+    },
+    {
+      "kind": "blank",
+      "start_line": 93,
+      "end_line": 93,
+      "raw": "\n",
+      "id": "b000032"
+    },
+    {
+      "kind": "heading",
+      "start_line": 94,
+      "end_line": 94,
+      "raw": "### 작업 목록 표시 계약\n",
+      "level": 3,
+      "title": "작업 목록 표시 계약",
+      "id": "b000033"
+    },
+    {
+      "kind": "blank",
+      "start_line": 95,
+      "end_line": 95,
+      "raw": "\n",
+      "id": "b000034"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 96,
+      "end_line": 101,
+      "raw": "표시할 작업은 제공자가 확인한 날짜·시간 순으로 정렬하고 날짜가 없는 작업은\n뒤에 둔다. Google Tasks의 날짜는 제공자가 반환한 일정 날짜이며 별도의 마감일로\n바꾸지 않는다. 목록별 구성을 켜면 로컬 캘린더 또는 연결 계정과 목록의 고유\n식별자별로 그룹을 나눈다. 같은 이름의 서로 다른 계정·목록을 합치지 않는다.\n이 선택은 원본 작업, 완료 상태와 알림을 변경하지 않는다. 기기 미리 알림 목록은\n제품의 서버 계정 선택이나 작업 저장 대상으로 사용하지 않는다.\n",
+      "id": "b000035"
+    },
+    {
+      "kind": "blank",
+      "start_line": 102,
+      "end_line": 102,
+      "raw": "\n",
+      "id": "b000036"
+    },
+    {
+      "kind": "heading",
+      "start_line": 103,
+      "end_line": 103,
+      "raw": "### 로컬 캘린더 생성 계약\n",
+      "level": 3,
+      "title": "로컬 캘린더 생성 계약",
+      "id": "b000037"
+    },
+    {
+      "kind": "blank",
+      "start_line": 104,
+      "end_line": 104,
+      "raw": "\n",
+      "id": "b000038"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 105,
+      "end_line": 112,
+      "raw": "Calendars & Lists에서는 이름과 LVUI의 기존 색상 역할을 선택하여 Daymark 자체\n저장소의 캘린더를 만든다. 색상 선택은 캘린더와 그 일정의 표시 색상에 적용하고 재개해도\n보존한다. 기존 데이터에 색상이 없으면 기존 순서 기반 표시를 유지한다. 연결된\n제공자의 읽기 전용 캘린더나 계정은 변경하지 않는다. 이미 열린 일정 작성·이동\n확인 중에는 새 캘린더를 만들지 않아 초안의 대상을 바꾸지 않는다.\n읽기 전용 외부 캘린더의 상세는 제공자가 확인한 계정, 이름, 접근 권한과 색상\n메타데이터만 표시한다. 공급자가 색상을 보내지 않았다면 알 수 없음으로 표시하며\n수정·삭제나 미구현 알림 무시 설정은 제공하지 않는다.\n",
+      "id": "b000039"
+    },
+    {
+      "kind": "blank",
+      "start_line": 113,
+      "end_line": 113,
+      "raw": "\n",
+      "id": "b000040"
+    },
+    {
+      "kind": "heading",
+      "start_line": 114,
+      "end_line": 114,
+      "raw": "### 캘린더 세트 계약\n",
+      "level": 3,
+      "title": "캘린더 세트 계약",
+      "id": "b000041"
+    },
+    {
+      "kind": "blank",
+      "start_line": 115,
+      "end_line": 115,
+      "raw": "\n",
+      "id": "b000042"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 116,
+      "end_line": 130,
+      "raw": "캘린더 세트는 이름, 포함할 캘린더의 고유 식별자, 포함할 작업 목록의 계정과\n목록 식별자, 세트별 기본 일정·작업 대상을 저장한다. 이름이 같은 원본은 합치지\n않으며, 연결이 끊긴 원본도 식별자를 보존하고 사용 불가로 표시한다. 생성과 편집은\n저장하기 전까지 초안이고 취소나 저장 오류는 이전 세트와 현재 보기를 보존한다.\n세트 선택은 표시 범위와 새 항목의 기본 대상만 바꾸며 일정·작업 및 빈 시간 충돌\n원본은 변경하지 않는다. 세트가 비어 있으면 원본 삭제 없이 빈 상태를 표시한다.\n세트 변경은 열린 작성·이동 초안이 끝난 뒤에만 적용한다. 세트에서 기본 캘린더를\n제외하면 기본값이 지워졌음을 알린다. 세트별 기본값을 지정하지 않으면 전역 기본값을\n상속한다. 이는 [Fantastical의 캘린더 세트 동작](https://flexibits.com/fantastical/help/calendar-sets)을\n참고한다. 명시한 기본 대상이 끊긴 경우 다른 계정으로 대체하지 않는다. 전역과\n세트별 작업 기본값이 모두 자동이면 세트에 포함된 첫 목록을 사용하며,\n실제 저장 전 공급자 목록을 다시 확인한다. 세트에서 숨긴 일정의 알림은 유지하며\n빈 시간은 모든 원본을 기준으로 계산한다. 설정 기본값 복원은 사용자 세트를 삭제하지\n않으며 활성 선택을 모든 원본 보기로 되돌리고 시간 자동 전환을 끈다. 저장한 요일과\n시각은 보존해 다시 켤 수 있다.\n",
+      "id": "b000043"
+    },
+    {
+      "kind": "blank",
+      "start_line": 131,
+      "end_line": 131,
+      "raw": "\n",
+      "id": "b000044"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 132,
+      "end_line": 141,
+      "raw": "시간 자동 전환은 선택한 요일과 시작·종료 시각을 표시 시간대의 벽시계로 해석한다.\n종료가 시작보다 이르면 다음 날까지 이어지고 요일은 시작한 날을 기준으로 한다.\n규칙이 겹치면 세트 목록에서 먼저 저장된 규칙을 적용한다. 시간 범위가 끝나면\n자동 전환 직전의 수동 선택을 복원하며, 범위 중 사용자가 다른 세트를 직접 고르면\n그 범위가 끝날 때까지 수동 선택을 유지한다. 재시작 뒤에도 복귀·수동 우선 상태를\n복원한다. 열린 초안이나 이동 확인 중에는 자동 전환을 보류한다. 이 규칙은 앱이\n실행 중일 때 30초 주기로 평가하며 위치 기반 자동 전환은 아직 지원하지 않는다.\n서머타임으로 중복된 시작 시각은 이른 시각, 종료 시각은 늦은 시각을 사용해\n구간을 연속적으로 유지한다. 존재하지 않는 시각은 앞으로 이동하며 그 결과 시작이\n종료보다 늦거나 같으면 해당 구간을 건너뛴다.\n",
+      "id": "b000045"
+    },
+    {
+      "kind": "blank",
+      "start_line": 142,
+      "end_line": 142,
+      "raw": "\n",
+      "id": "b000046"
+    },
+    {
+      "kind": "heading",
+      "start_line": 143,
+      "end_line": 143,
+      "raw": "### 세션과 기본값 복원\n",
+      "level": 3,
+      "title": "세션과 기본값 복원",
+      "id": "b000047"
+    },
+    {
+      "kind": "blank",
+      "start_line": 144,
+      "end_line": 144,
+      "raw": "\n",
+      "id": "b000048"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 145,
+      "end_line": 150,
+      "raw": "Preferences의 로그아웃은 확인 상태를 먼저 표시한다. 취소하면 작업 공간과 모든\n연결을 유지하고, 확인하면 기존 로그아웃 경로로 연결 계정과 자격 증명을 정리한다.\nAdvanced의 기본값 복원은 확인을 받은 뒤 보기·새 항목 설정과 캘린더 세트의\n활성 상태 및 시간 규칙 사용 상태를 한 트랜잭션으로 초기화한다. 실패하거나 취소하면 기존 설정을 유지하며 계정·캘린더·일정 데이터는\n삭제하지 않는다. 진단 전송과 자동 업데이트 기반이 없는 빌드에서는 관련 조작을\n사용 불가로 표시한다.\n",
+      "id": "b000049"
+    },
+    {
+      "kind": "blank",
+      "start_line": 151,
+      "end_line": 151,
+      "raw": "\n",
+      "id": "b000050"
+    },
+    {
+      "kind": "heading",
+      "start_line": 152,
+      "end_line": 152,
+      "raw": "### 보기 환경설정 계약\n",
+      "level": 3,
+      "title": "보기 환경설정 계약",
+      "id": "b000051"
+    },
+    {
+      "kind": "blank",
+      "start_line": 153,
+      "end_line": 153,
+      "raw": "\n",
+      "id": "b000052"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 154,
+      "end_line": 168,
+      "raw": "Preferences의 General과 Events & Tasks에서 주 시작 요일(월·토·일), 주간 보기의\n시작 기준과 표시 일수(5·7일), 월간의 표시 주 수(4·5·6주), 예정 목록의 표시\n기간(7·14·30·90일), 월간 주 번호, 하루 시작·종료 시각, 일정 종료 시각 및\n달력의 작업과 완료된 작업 표시를 조정한다. 시간표에 한 번에 표시할 시간은\n6·8·10·12·24시간 중 고르며 창 높이나 종일 영역이 바뀌면 같은 시간 수가\n보이도록 눈금과 일정·빈 시간 후보의 높이를 함께 조정한다. 기본값은 10시간이다.\n시작 시각부터 종료 시각까지 시간표를\n강조하며 처음 열 때 시작 시각으로 스크롤한다. 시작은 종료보다 빨라야 한다.\n월간 보기의 축소 범위는 선택 날짜를 포함하며 미니 달력과 연간 달력은 날짜 선택을\n위해 항상 6주를 유지한다. 모든 요일 머리글과 날짜 선택기는 같은 주 시작 설정을\n사용한다. 지난 날짜 흐리기를 켜면 해당 날짜의 시간표·종일 영역·월간 일정은\nLVUI의 보조 표면과 캡션 색상으로 구별하며 현재 날짜 이후는 유지한다. 여러 날에\n걸친 일정은 표시된 날짜마다 독립적으로 판단한다. 표시 설정은 즉시 적용하며 일정\n데이터, 알림 및 빈 시간 충돌 계산을 변경하지 않는다. 완료된 작업을 숨겨도 남은\n작업의 개수는 보존한다.\n",
+      "id": "b000053"
+    },
+    {
+      "kind": "blank",
+      "start_line": 169,
+      "end_line": 169,
+      "raw": "\n",
+      "id": "b000054"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 170,
+      "end_line": 171,
+      "raw": "예전에 저장된 초대 응답은 원본에 남지만 개인 캘린더에서 항목을 숨기는 조건으로\n사용하지 않는다. 과거 거절 일정 표시 설정도 새 화면에서 제공하지 않는다.\n",
+      "id": "b000055"
+    },
+    {
+      "kind": "blank",
+      "start_line": 172,
+      "end_line": 172,
+      "raw": "\n",
+      "id": "b000056"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 173,
+      "end_line": 179,
+      "raw": "항목 숨김은 기기의 작업 공간에 저장하는 사용자 표시 상태이며 원본 제공자의 일정이나\n작업을 변경하지 않는다. 사용자는 선택한 일정 또는 작업을 숨기고, 숨긴 항목 표시를\n켜서 다시 나타낸 뒤 숨김을 해제할 수 있다. 반복 일정은 선택한 발생 건만 숨기며,\n다른 발생 건과 같은 일정의 다른 원본은 유지한다. 연결된 작업은 계정과 목록을 포함한\n안정적인 식별자로 구분한다. 숨김 여부와 무관하게 원본의 알림과 빈 시간 충돌 검사는\n유지하며, 설정 기본값 복원은 표시 선택을 초기화하되 사용자가 숨긴 기록을 지우지\n않는다. 숨긴 항목을 표시할 때에는 항목이 숨겨져 있음을 구분할 수 있어야 한다.\n",
+      "id": "b000057"
+    },
+    {
+      "kind": "blank",
+      "start_line": 180,
+      "end_line": 180,
+      "raw": "\n",
+      "id": "b000058"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 181,
+      "end_line": 186,
+      "raw": "이모지 배지는 사용자가 일정 상세에서 직접 입력하는 짧은 유니코드 표식이며\n일정 제목에서 자동 추정하지 않는다. 배지는 이 작업 공간의 원본 및 반복 발생 건\n식별자에 저장하고 외부 제공자나 초대받은 사람에게 쓰지 않는다. 배지 표시를\n끄면 달력, 예정 목록과 일정 상세의 표식을 감추고 저장된 값은 보존하며, 다시 켜면 복원한다.\n기본값은 표시이며 사용자는 입력을 지워 배지를 제거할 수 있다. 배지가 다른 일정 복사본은 표시가\n켜져 있을 때 서로의 배지를 잘못 대표하지 않도록 하나로 합치지 않는다.\n",
+      "id": "b000059"
+    },
+    {
+      "kind": "blank",
+      "start_line": 187,
+      "end_line": 187,
+      "raw": "\n",
+      "id": "b000060"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 188,
+      "end_line": 195,
+      "raw": "장소 지도는 사용자가 명시적으로 표시를 켠 뒤, 선택한 일정의 장소를 운영체제\n지도 서비스로 검색하여 일정 상세에 보여 준다. macOS는 MapKit 결과와 지도\n스냅샷을 사용하며 지도 데이터 출처를 열 수 있어야 한다. 검색 결과의 장소명을\n함께 표시하여 모호한 입력이 다른 장소에 대응될 가능성을 감추지 않는다. 지도는\n임시 메모리에만 두고, 선택이나 설정이 바뀐 뒤 도착한 이전 결과를 표시하지 않는다.\n선택을 바꾸거나 기능을 끄거나 상세 패널을 닫으면 진행 중인 검색과 스냅샷도 취소한다. 설정이 꺼져\n있거나 위치가 없거나 일정 상세 패널이 닫혀 있으면 검색하지 않는다. 지원하지 않는 플랫폼과 검색\n실패는 명시적으로 표시하고 다른 지도 서비스나 가짜 지도로 대체하지 않는다.\n",
+      "id": "b000061"
+    },
+    {
+      "kind": "blank",
+      "start_line": 196,
+      "end_line": 196,
+      "raw": "\n",
+      "id": "b000062"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 197,
+      "end_line": 203,
+      "raw": "추가 시간대를 켜면 선택한 하나의 IANA 시간대를 일간·주간 시간표 오른쪽에\n표시한다. 주간의 눈금은 명시된 선택 날짜를 기준으로 하며 다른 날짜는 날짜를\n선택해 확인한다. 각 시간은 표시 시간대의 해당 벽시각을 실제 시각으로 변환한\n뒤 추가 시간대에서 계산하고, 날짜 차이와 UTC 오프셋을 함께 표시한다. 표시\n시간대에서 존재하지 않거나 두 번 나타나는 시각은 임의로 고르지 않고 비워 둔다.\n설정은 시간대 이름과 선택 여부를 저장하며 일정, 빈 시간 계산과 열린 초안은\n수정하지 않는다.\n",
+      "id": "b000063"
+    },
+    {
+      "kind": "blank",
+      "start_line": 204,
+      "end_line": 204,
+      "raw": "\n",
+      "id": "b000064"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 205,
+      "end_line": 210,
+      "raw": "즐겨찾기 시간대는 사용자가 IANA 식별자를 검색해 순서대로 추가·제거하며 중복을\n허용하지 않는다. 선택한 목록은 상세 표시를 꺼도 보존하고 기본값 복원 시 지운다.\n상세 표시를 켜면 시간 지정 일정의 선택한 실제 발생 건에 대해 각 시간대의 시작·\n종료 날짜, 시각과 각각의 UTC 오프셋을 표시한다. 종일 일정의 날짜를 임의의\n자정 시각으로 변환하지 않는다. 이 표시는 원본 일정이나 열린 초안을 변경하지\n않고, 독립 에이전트도 동일한 설정과 특정 발생 건의 변환 결과를 제공한다.\n",
+      "id": "b000065"
+    },
+    {
+      "kind": "blank",
+      "start_line": 211,
+      "end_line": 211,
+      "raw": "\n",
+      "id": "b000066"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 212,
+      "end_line": 216,
+      "raw": "주 번호는 기본적으로 ISO 8601을 사용한다. 사용자 지정 기준을 고르면 지정한\n월·일을 포함하는 화면상의 주를 첫째 주로 삼고, 선택한 주 시작 요일에 맞춰\n앞뒤 연도의 첫째 주 사이를 순차적으로 계산한다. 2월 29일을 제외한 매년 존재하는\n날짜를 선택할 수 있다. 사용자 지정 날짜는 ISO 방식으로 다시 전환해도 보존하며,\n주 번호 설정은 날짜나 일정 데이터를 바꾸지 않는다.\n",
+      "id": "b000067"
+    },
+    {
+      "kind": "blank",
+      "start_line": 217,
+      "end_line": 217,
+      "raw": "\n",
+      "id": "b000068"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 218,
+      "end_line": 222,
+      "raw": "고급 설정의 주말 요일은 월요일부터 일요일까지 임의의 조합으로 선택한다.\n기본값은 토요일과 일요일이다. 선택한 요일은 주간·일간 머리글과 월간·연간·\n작은 달력의 날짜에서 LVUI 색상 토큰으로 구분하며 오늘과 선택일의 표식이\n우선한다. 이 표시는 일정, 근무 시간, 알림 및 빈 시간 계산을 변경하지 않는다.\n설정은 로컬에 저장하며 독립 에이전트 세션에서도 동일한 요일 선택을 다룰 수 있다.\n",
+      "id": "b000069"
+    },
+    {
+      "kind": "blank",
+      "start_line": 223,
+      "end_line": 223,
+      "raw": "\n",
+      "id": "b000070"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 224,
+      "end_line": 247,
+      "raw": "Windows 앱 아이콘의 날짜는 현재 표시 시간대의 일자를 표시하며 운영체제 배지와\n별개이다. macOS Dock 아이콘에는 저장된 날짜 설정과 관계없이 날짜를 합성하지 않고\n기본 앱 아이콘을 사용한다. macOS에서는 아이콘 날짜 설정을 사용할 수 없으며,\n기존 설정값은 다른 플랫폼에서 복원할 수 있도록 보존한다. 메뉴 막대 또는 시스템\n트레이의 아이콘은 표시 여부를 선택할 수 있고,\n선택한 경우 날짜와 다가오는 시간 지정 일정을 표시한다. 표시 범위는 설정한 예정\n목록 기간이며 진행 중인 일정이 먼저이고 없으면 가장 가까운 일정을 선택한다.\n남은 시간은 진행 중인 일정에만 표시한다. 회의 아이콘은 표시 중인 예정 일정 중\n확인된 회의 주소가 있는 항목을 같은 순서로 별도 선택한다. 로컬 일정에서 사용자가\n입력한 Call URL, Google의 명시적 화상 회의 주소와 Microsoft의 참가 주소만\n사용하며 외부 일정의 일반 웹 주소나 EventKit의 미확인 주소를 회의로 추정하지 않는다.\n아이콘을 누르면 Daymark 창을 올리고 회의 아이콘을 누르면 그 주소를 연다.\n다가오는 항목 배지는 현재 날짜의 보이는 미완료 일정 중 아직 끝나지 않은 항목의\n개수이다. 종일 항목은 배지에서 세되 시간표의 다가오는 일정 선택에서는 제외한다.\n설정, 캘린더·시간대와 현재 시각이 바뀌면 표시를 갱신하고 종료 시 OS에 등록한\n표시기를 해제한다. 사용자가 선택한 이벤트 제목은 OS 메뉴 막대나 트레이에 표시될\n수 있다. 플랫폼이 제공하지 않는 기능은 비활성 상태와 이유를 표시한다.\nmacOS에서는 Dock 숫자 배지·메뉴 막대 텍스트와 회의 아이콘을\n제공한다. Windows에서는 실행 파일과 작업 표시줄 아이콘의 날짜, 트레이 아이콘과\n회의 아이콘과 작업 표시줄의 숫자 배지를 제공하고 날짜·일정·남은 시간은 트레이\n툴팁에 표시한다. Windows에서 작은 작업 표시줄 아이콘을 사용하면 운영체제가 숫자\n배지를 표시하지 않는다. 다른 플랫폼은 운영체제 호스트 기능을 확인해 미지원을\n표시한다. 트레이 및 배지 설정은 저장되며 지원되지 않는 설정을 무단으로 바꾸지\n않는다. 회의 주소를 열기 직전에 현재 표시 항목과 시각을 다시 확인한다.\n",
+      "id": "b000071"
+    },
+    {
+      "kind": "blank",
+      "start_line": 248,
+      "end_line": 248,
+      "raw": "\n",
+      "id": "b000072"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 249,
+      "end_line": 254,
+      "raw": "일정과 작업의 표시 글자 크기는 작게·보통·크게 중 고른다. 일·주 시간표와\n월간·종일 일정, 예정 목록의 텍스트는 LVUI의 기존 타이포그래피 토큰을 사용해\n함께 변경한다. 날짜 머리글과 입력 화면의 글꼴은 이 설정으로 바꾸지 않는다.\n여러 날짜에 걸친 시간 지정 일정을 종일 영역에 표시하도록 선택할 수 있다.\n이때 실제 종일 일정으로 변환하지 않으며 각 날짜에 시간 범위를 함께 표시한다.\n주간 보기에서 가로로 이동하면 원래 시각과 기간을 유지하면서 날짜만 옮긴다.\n",
+      "id": "b000073"
+    },
+    {
+      "kind": "blank",
+      "start_line": 255,
+      "end_line": 255,
+      "raw": "\n",
+      "id": "b000074"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 256,
+      "end_line": 262,
+      "raw": "동일 일정 합치기를 켜면 표시 중인 일반 일정 가운데 실제 시작·종료 시각,\n제목, 장소의 모든 제공자 필드와 종일 여부가 같은 발생 건만 하나로 보여 준다.\n반복 일정은 각 발생 시각별로 비교하며 작업은 합치지 않는다. 묶음에는 개수와\n각 원본의 계정·캘린더를 표시하고 상세에서 원본을 선택한다. 편집은 선택한\n한 원본에만 적용하며 묶인 항목의 끌기 이동은 막는다. 캘린더 숨김과 세트는\n표시되는 원본을 먼저 제한하고, 세트에서 숨긴 원본을 포함한 알림과 빈 시간 계산은\n바꾸지 않는다. 이 설정은 기본적으로 꺼져 있으며 기존 일정을 수정하지 않는다.\n",
+      "id": "b000075"
+    },
+    {
+      "kind": "blank",
+      "start_line": 263,
+      "end_line": 263,
+      "raw": "\n",
+      "id": "b000076"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 264,
+      "end_line": 267,
+      "raw": "설정은 작업 공간의 로컬 데이터베이스에 저장하고 다시 열 때 복원한다. 저장이나\n검증에 실패하면 마지막으로 저장된 설정과 화면을 유지하고 오류를 표시한다. 현재\nDaymark는 LVUI의 어두운 모드만 사용하며 라이트 모드 선택이나 가짜 테마 설정을 노출하지\n않는다.\n",
+      "id": "b000077"
+    },
+    {
+      "kind": "blank",
+      "start_line": 268,
+      "end_line": 268,
+      "raw": "\n",
+      "id": "b000078"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 269,
+      "end_line": 272,
+      "raw": "이 단계는 [일반 보기 설정](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=155-2758)과\n[일정·작업 표시 설정](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=156-3464)의\n일부를 실제 동작으로 연결한다. 숨긴 항목과 사용자가 지정한 이모지 배지를\n표시할 수 있으며, 장소 지도는 사용자가 켜고 해당 플랫폼이 지원할 때 이용한다.\n",
+      "id": "b000079"
+    },
+    {
+      "kind": "blank",
+      "start_line": 273,
+      "end_line": 273,
+      "raw": "\n",
+      "id": "b000080"
+    },
+    {
+      "kind": "heading",
+      "start_line": 274,
+      "end_line": 274,
+      "raw": "### 달력 화면 구성\n",
+      "level": 3,
+      "title": "달력 화면 구성",
+      "id": "b000081"
+    },
+    {
+      "kind": "blank",
+      "start_line": 275,
+      "end_line": 275,
+      "raw": "\n",
+      "id": "b000082"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 276,
+      "end_line": 286,
+      "raw": "204픽셀 사이드바에는 연결된 계정마다 이름을 표시하고 그 아래에 해당 계정의\n캘린더와 개별 표시 선택을 배치한다. 자체 저장소의 캘린더는 Daymark 그룹에 둔다.\n계정 추가와 로그아웃은 Preference 창에서 제공하며 기존 계정과 일정을 유지한다.\n연결이 실패하거나 취소되어도 기존 연결은 바뀌지 않는다. 사이드바의 `+`는 계정\n연결을 시작하고, Daymark 캘린더 생성은 Preference의 Calendars & Lists에서 제공한다.\n상단 도구 모음 아래에 248픽셀 날짜·예정 일정 열, 842픽셀 본문, 288픽셀 상세 열을\n둔다. 동작하는 컨트롤은 LVUI가 생성한 iiGUI 위젯이다. 창 바탕은\n`resources/figma`의 원본 그레인 두 장을 LVUI Window 배경색에 합성한 128픽셀\n반복 타일이다. 좁은 창에서는 보조 열을 접거나 다시 열며 본문 격자의 폭을\n조정한다. 높이가 부족하면 일정 목록, 달력 격자, 상세 정보를 각각 세로로 스크롤한다.\n표시하는 날짜와 내용은 현재 로컬 세션의 데이터에서 가져온다.\n",
+      "id": "b000083"
+    },
+    {
+      "kind": "blank",
+      "start_line": 287,
+      "end_line": 287,
+      "raw": "\n",
+      "id": "b000084"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 288,
+      "end_line": 297,
+      "raw": "일·주·월·연 전환은 선택 날짜를 유지한다. 이전·다음은 기본적으로 각각 하루,\n7일, 한 달, 한 해 이동하며, 선택일 기준 주간 보기에서는 표시 일수만큼 이동한다.\n월말에는 유효한 날짜로 조정한다. 오늘 명령은 현재 표시 시간대의 날짜를 사용한다.\n일간·주간 시간표는 기본적으로 08:00 위치에서 열리고 하루 24시간을 스크롤할 수 있다.\n오늘 열에는 현재 시간선과 날짜 강조를 표시한다. 종일 항목은 별도 영역에 두며\n많아지면 그 영역을 스크롤한다. 월간은 기본적으로 월요일부터 6주를 표시하며\n더보기에서 해당 일간 보기로 이동한다. 연간은 12개월을 3열로\n표시하며 월 이름으로 해당 월간 보기를 연다. 일정은 표시 시간대의 반열린\n구간으로 투영한다. 날짜를 넘어가는 일정은 각 날짜에 겹치는 부분을 표시하고\n겹친 시간대의 일정은 나란히 배치한다.\n",
+      "id": "b000085"
+    },
+    {
+      "kind": "blank",
+      "start_line": 298,
+      "end_line": 298,
+      "raw": "\n",
+      "id": "b000086"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 299,
+      "end_line": 305,
+      "raw": "예정 일정을 로컬 날짜별로 묶고, 오늘 마감인 작업은 체크리스트에 함께 표시한다.\n오늘의 미완료 작업 개수는 도구 모음과 예정 일정 제목 옆에 표시한다.\n작업을 완료하거나 다시 열면 해당 작업의 상태를 갱신한다. 반복 작업의 완료는\n선택한 회차에 적용한다. 캘린더 표시를 끄면 그 일정이 화면과 앱 안 알림에서\n제외된다. 선택한 일정의 날짜와 시간, 캘린더, 장소, 메모, 우선순위, 태그,\n진행률, 알림 시간, 반복, 가용 상태는 저장값으로 표시한다. 참고 또는 연결 작업에 웹 주소가\n있으면 사용자가 해당 버튼을 눌렀을 때 운영체제의 기본 브라우저에서 연다.\n",
+      "id": "b000087"
+    },
+    {
+      "kind": "blank",
+      "start_line": 306,
+      "end_line": 306,
+      "raw": "\n",
+      "id": "b000088"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 307,
+      "end_line": 345,
+      "raw": "빠른 추가와 편집은 모달을 공유한다. 새 항목의 기본 화면에는 제목 또는 빠른 문장\n입력란 하나, 시작·종료,\n종일 여부, 저장 캘린더와 이벤트·작업 전환을 표시한다. 가용 상태, 장소, 태그,\n우선순위, 참고 URL, 작업 진행률, 알림, 반복과 메모는 상세 옵션에 접어 두며,\n접거나 다시 열어도 입력값은 유지한다.\n상세 옵션은 필요할 때 스크롤하고 취소·저장 버튼은 계속 접근할 수 있다.\n도구 막대의 `+ New Task`는 선택한 날짜에 작업 작성 창을 바로 열고,\n`+ New event`는 일정 작성 창을 연다. 작성 창에서 유형을 전환하면 제목과\n저장 동작의 문구도 현재 유형에 맞게 바뀐다. 캘린더가 없거나 다른 작성 창이\n열려 있으면 새 초안을 시작하지 않는다.\n작성 대상은 표시 이름이 아닌 선택한 캘린더의 고유 식별자로 유지한다. 서로 다른\n계정이나 로컬 캘린더의 이름이 같아도 선택한 대상이 바뀌지 않는다. 선택 항목에는\n소유 계정을 함께 표시하며, 이름 직접 입력이 모호하면 저장을 거부한다.\n연결 계정의 새 이벤트는 선택한 캘린더에, 새 작업은 선택한 계정의 기본 작업\n목록에 생성한다. Google Tasks는 입력한 종료 날짜를 예정일로 저장하며 마감일과\n시작 날짜 및 시각은 저장하지 않으므로 생성 전에 알린다. 외부 작업에는 캘린더\n가용 상태가 저장되지 않음을 알리고 해당 선택기를 비활성화한다. Daymark 작업과\n이벤트의 가용 상태는 계속 편집할 수 있다. 취소하거나 오류가 나면 초안은 유지한다.\n외부 생성에서 각 제공자가 표현할 수 없는 반복·알림 등의 필드는 저장 전에\n거부한다. 새 연결 일정에는 참석자를 추가하지 않는다. Outlook의\n종일 작업은 미지원이다. GUI 로컬 항목은 기기에 보존한다.\n외부 쓰기 중에는 초안의 입력과 중복 저장을 막는다. 전송 실패나 세션 교체로 생성\n결과가 불명확하면 재시도 전에 해당 서비스에서 확인하도록 안내한다.\n화면 갱신은 로컬 저장소를 전체 한 번 조회하고 계정별 메모리 스냅샷과 합친다.\n외부 스냅샷 교체 시 항목마다 로컬 저장소를 조회하지 않으며, 식별자 충돌은\n게시 전에 검사한다.\n모달 표면은 LVUI `Panel/surfacePanel`과 `Radius/12`를 사용한다. 시작과 종료는\n각각 날짜와 시간을 분리해 표시한다. 독립 날짜 피커는 월 이동과 날짜 선택을,\n독립 시간 피커는 시·분 선택, 적용과 취소를 제공한다. 종일 일정에서는 시간\n선택을 숨기고 사용자가 선택한 마지막 포함 날짜를 종료일로 표시한다. 저장과\n프로그램 인터페이스에서는 배타 종료일을 유지한다.\n두 피커의 팝오버는 LVUI 빨간 강조색을 중심과 가장자리 재질에 사용한다.\n앱 빌드는 이를 지원하는 iiGUI와 LVUI의 동적 재질 가장자리 API를 요구한다.\n새 일정에는 선택 날짜를 기본값으로 채운다. 취소는 초안을 폐기하며 검증 오류는\n열린 모달에서 알려 준다. 종일 종료일은 배타적이며 시간 지정 일정은 `YYYY-MM-DD hh:mm`의\n로컬 시각 또는 UTC 오프셋을 포함한 RFC 3339 시각으로 받는다. 시간대 전환으로\n존재하지 않거나 두 번 나타나는 로컬 시각은 거부한다. 반복 일정의 선택한 발생 건은\n단일 건으로 분리해 수정하며 다른 발생 건은 보존한다. 반복은 iiCalendarIntegration을 사용해\n선택한 날짜의 격자와 환경설정에서 지정한 예정 목록 기간에 전개한다.\n",
+      "id": "b000089"
+    },
+    {
+      "kind": "blank",
+      "start_line": 346,
+      "end_line": 346,
+      "raw": "\n",
+      "id": "b000090"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 347,
+      "end_line": 356,
+      "raw": "빠른 입력은 `제목 Fri 2–3pm /장소`처럼 영문 요일과 시간 범위를 포함한 형식을\n해석한다. 선택일 이후의 해당 요일, 시간 범위, 장소를 칩으로 보여 주고 제목을\n포함한 편집 필드에 채운다. 추출된 제목 수정란은 해석에 성공했을 때 보여 준다.\n제목만 입력하면 제목에 채우고 아래에 표시된 날짜와\n시간이 사용됨을 안내한다. 날짜·시간으로 보이는 표현을 해석하지 못하면 입력란\n바로 아래에 지원 형식과 해결 방법을 보여 주고, 수정하거나 명시적으로 제목으로\n사용하기 전에는 이전 시간으로 저장하지 않는다. 저장 성공 후 실제 계정과 캘린더를\n별도 확인 영역에 표시한다. 연결 작업은 선택한 계정의 실제 작업 목록을 표시한다.\n외부 쓰기의 확인 전이나 실패 시에는 성공 확인을 표시하지 않는다.\nmacOS에서는 지원되는 알림을 시스템에 예약하고 권한 거부나 예약 실패를 표시한다.\n",
+      "id": "b000091"
+    },
+    {
+      "kind": "blank",
+      "start_line": 357,
+      "end_line": 357,
+      "raw": "\n",
+      "id": "b000092"
+    },
+    {
+      "kind": "heading",
+      "start_line": 358,
+      "end_line": 358,
+      "raw": "## DaymarkAgent와 Python\n",
+      "level": 2,
+      "title": "DaymarkAgent와 Python",
+      "id": "b000093"
+    },
+    {
+      "kind": "blank",
+      "start_line": 359,
+      "end_line": 359,
+      "raw": "\n",
+      "id": "b000094"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 360,
+      "end_line": 364,
+      "raw": "별도 콘솔 실행 파일 `DaymarkAgent --mcp-stdio`는 MCP 2025-11-25의 stdio\n요청을 처리한다. 로컬 세션 열기와 닫기, 캘린더 생성·목록, 일정 생성·수정·목록,\n날짜와 보기 투영 및 작업 완료 상태를 도구로 노출한다. 에이전트는 독립된 인메모리\n세션을 소유하며 종료 시 지운다. 로컬 식별자에는 외부 계정 자격 증명이 없다.\n표준 출력에는 프로토콜 응답을 쓴다.\n",
+      "id": "b000095"
+    },
+    {
+      "kind": "blank",
+      "start_line": 365,
+      "end_line": 365,
+      "raw": "\n",
+      "id": "b000096"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 366,
+      "end_line": 442,
+      "raw": "도구 이름은 `calendar.open_local`, `calendar.close_local`, `calendar.create`,\n`calendar.list`, `calendar.find_free_time`, `event.create`, `event.update`, `event.delete`, `event.list`,\n`event.favorite_times`, `event.set_badge`, `item.set_hidden`, `task.set_completed`,\n`calendar.view`, `preferences.view.get`, `preferences.view.set`, `calendar_set.list`,\n`calendar_set.create`, `calendar_set.activate`, `calendar_set.calendar`,\n`calendar_set.task_list`, `calendar_set.defaults`, `calendar_set.time_rule`,\n`calendar_set.evaluate_time`, `calendar_set.remove`이다.\n`calendar.open_local`은 앞뒤 ASCII 공백·탭을 정리한 `owner`와 선택적 `timeZone`, `today`를 받는다. 일정\n도구는 캘린더 식별자, 제목, 시작과 종료 및 선택적 시간대·장소·메모·종일·작업·\n바쁨 상태를 받으며, 수정에는 일정 식별자도 필요하다. 우선순위 `priority`, 작업\n진행률 `progress`, 마감 `deadline`, `tags`, 참고 주소 `url`, 반복 주기 `repeat`(`none`, `daily`,\n`weekly`, `monthly`, `yearly`), `repeatInterval`, `repeatCount`, 분 단위\n`alertMinutes`(0~1440, 해제는 -1), 연결 작업\n`linkedWorkName`·`linkedWorkUrl`을 선택적으로 저장할 수 있다. 수정 시 생략한\n이 메타데이터는 유지한다. 로컬 반복 일정의 `event.update`에 `occurrenceStart`를\n제공하면 제목과 일정 시간만 해당 발생 건에 적용하고 다른 메타데이터 인자는 거부한다.\n종일 발생 건은 `allDay: true`를 명시한다. 이 독립 에이전트는 GUI의 외부 계정에 연결되지 않는다.\n`event.delete`와 Python의 `delete_event()`는 로컬 항목을 삭제하고 반복 일정·작업은\n`occurrenceStart`로 지정한 한 회차만 제외한다. `scope: \"series\"`는 원본\n시리즈를 삭제하되 분리된 일정을 보존한다. 범위를 지정하지 않은 반복 일정 삭제와\n서로 충돌하는 범위 인자는 거부한다. 프로그램 인터페이스의 종일 종료일은 계속\n배타적이며 GUI의 마지막 포함 날짜와 혼동하지 않는다.\n빈 태그 목록, 빈 참고 주소, 또는 두 연결 작업 필드의\n빈 문자열은 해당 데이터를 지운다. `task.set_completed`는 `id`와 `completed`를 받는다.\n`calendar.view`는 선택적 `mode`와 `date`로 보기를 투영하며 일정 및 오늘 마감 작업,\n시간표 열, 선택한 달의 42개 날짜, 각 주의 시작일과 주 번호 및 12개월 날짜 격자를 반환한다.\n`preferences.view.get`과 `preferences.view.set`은 같은 독립 세션의 보기 설정을 조회하고\n부분적으로 갱신한다. 검증에 실패하면 설정과 투영을 변경하지 않는다. 표시 시간대가\n바뀌어도 일정 생성의 기본 시간대와 저장된 일정 시간은 유지한다. Python의\n`get_view_preferences()`와 `set_view_preferences(**변경값)`도 같은 도구를 호출한다.\n이 설정은 GUI 작업 공간이나 다른 에이전트 세션을 변경하지 않는다. `structuredContent`는 도구 결과를 담는다.\nMCP 필드는 `weekStart`, `weekDays`, `monthWeeks`, `agendaDays`, `dayStartHour`,\n`dayEndHour`, `visibleHours`, `eventTextSize`, `weekendDays`, `weekStartsOnSelectedDay`,\n`showEventEndTimes`, `showTasksInCalendar`, `showCompletedTasks`, `showWeekNumbers`,\n`dimPastDays`, `multiDayInAllDayArea`, `combineIdenticalEvents`,\n`showHiddenItems`, `showEmojiBadges`, `showLocationMaps`, `organizeTasksByList`, `overrideDisplayTimeZone`,\n`displayTimeZone`, `showAdditionalTimeZone`, `additionalTimeZone`,\n`showFavoriteTimeZones`, `favoriteTimeZones`, `customWeekNumberStart`,\n`customWeekStartMonth`, `customWeekStartDay`, `iconDate`, `statusVisible`,\n`statusUpcoming`, `statusRemaining`, `statusConference`, `badgeUpcoming`이다.\n독립 에이전트에서 `showLocationMaps`는 세션의 표시 선택만 변경하며 운영체제\n지도 검색을 시작하거나 GUI 작업 공간의 설정을 변경하지 않는다.\n표시기 필드도 독립 세션의 설정만 변경하며 실제 OS 아이콘이나 트레이를 조작하지 않는다.\n`weekendDays`는 월요일이 비트 0인 0~127 정수이며 투영된 날짜의 `weekend`가\n선택 여부를 나타낸다.\n정수 범위와 조합은 GUI와 동일하게 검증한다. 묶인 일정의 `calendar.view`\n항목은 원래 `title` 외에 개수가 포함된 `displayTitle`과 원본별 `copies`의\n일정·캘린더 식별자 및 반복 발생 시각을 반환한다. 시간표 항목의 `combined`는\n묶음 여부를 나타낸다. 일·주 보기의 추가 시간대는 `additionalTimeZone`과\n선택 날짜에 대응하는 24개의 `additionalTimeZoneHours`로 반환한다. 이 응답은\n독립 세션의 원본만 가리킨다.\n`event.favorite_times`는 일정 `id`와 선택적 RFC 3339 `occurrenceStart`를 받아\n저장한 즐겨찾기 시간대별 시작·종료 날짜, 시각과 UTC 오프셋을 반환한다. 실제\n존재하지 않는 반복 발생 건은 거부하며 종일 일정은 `allDay: true`와 빈 `times`를\n반환한다. 이 명시적 호출은 상세 표시 스위치와 무관하게 변환하며 Python의\n`favorite_event_times(event_id, occurrence_start=None)`도 같은 도구를 호출한다.\n`item.set_hidden`은 이 독립 세션에서 `id`, `hidden`과 반복 일정의 필수\n`occurrenceStart`를 받아 선택한 항목의 표시 상태를 변경한다. 존재하지 않거나\n제외된 반복 발생 건은 숨길 수 없다. `calendar.view`의 항목과 시간표는 표시된\n항목의 `hidden` 상태를 함께 반환한다. Python의\n`set_item_hidden(item_id, hidden, occurrence_start=None)`도 같은 도구를 호출한다.\n`event.set_badge`는 일정 `id`, `badge`와 반복 일정의 `occurrenceStart`를 받아\n이 독립 세션의 배지를 설정한다. 빈 문자열은 제거하고 입력은 최대 128바이트의\n유효한 UTF-8 표식으로 제한한다. `calendar.view`는 표시되는 배지의 `badge`를\n별도 필드로 반환한다. Python의\n`set_event_badge(event_id, badge, occurrence_start=None)`도 같은 도구를 호출한다.\n`calendar_set.*`은 이 독립 세션의 세트 이름, 활성 세트, 로컬 캘린더·작업 목록\n포함 여부와 기본 대상을 다룬다. `calendar_set.activate`의 빈 `setId`는 모든\n원본 보기이다. 삭제는 세트 메타데이터만 삭제한다. Python의\n`list_calendar_sets()`와 범용 `call()`도 같은 인터페이스를 호출한다.\n시간 규칙의 `weekdays`는 월요일을 비트 0으로 하는 7비트 마스크이고 시작·종료는\n자정 이후 분이다. 독립 에이전트는 백그라운드 타이머를 실행하지 않으며,\n`calendar_set.evaluate_time`에 RFC 3339 `instant`를 명시해야 시간 규칙을 평가한다.\n`calendar.find_free_time`은 필수 `date`와 선택적 RFC 3339 `notBefore`를 받아 독립\n로컬 세션의 90분 후보와 `scope: local`을 반환한다. Python에서는\n`CalendarClient.find_free_time(date, not_before=...)`로 같은 기능을 호출한다.\n요청 한 줄의 상한은 256 KiB이다.\n",
+      "id": "b000097"
+    },
+    {
+      "kind": "blank",
+      "start_line": 443,
+      "end_line": 443,
+      "raw": "\n",
+      "id": "b000098"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 444,
+      "end_line": 446,
+      "raw": "`App/calendar_client.py`의 `CalendarClient`는 Python 3.10 이상에서 표준 라이브러리로\n이 인터페이스를 호출한다. 다음 코드는 `App`이 Python 모듈 검색 경로에 있고\nCalendar 프로젝트 루트에서 실행한다고 가정한다.\n",
+      "id": "b000099"
+    },
+    {
+      "kind": "blank",
+      "start_line": 447,
+      "end_line": 447,
+      "raw": "\n",
+      "id": "b000100"
+    },
+    {
+      "kind": "fenced_code",
+      "start_line": 448,
+      "end_line": 454,
+      "raw": "```python\nfrom calendar_client import CalendarClient\n\nwith CalendarClient(\"./build/DaymarkAgent\", \"local-user\", time_zone=\"Asia/Seoul\") as calendar:\n    studio = calendar.call(\"calendar.create\", name=\"Studio\")\n    week = calendar.call(\"calendar.view\", mode=\"week\")\n```\n",
+      "language": "python",
+      "code": "from calendar_client import CalendarClient\n\nwith CalendarClient(\"./build/DaymarkAgent\", \"local-user\", time_zone=\"Asia/Seoul\") as calendar:\n    studio = calendar.call(\"calendar.create\", name=\"Studio\")\n    week = calendar.call(\"calendar.view\", mode=\"week\")\n",
+      "closed": true,
+      "id": "b000101"
+    },
+    {
+      "kind": "blank",
+      "start_line": 455,
+      "end_line": 455,
+      "raw": "\n",
+      "id": "b000102"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 456,
+      "end_line": 466,
+      "raw": "제품 버전은 0.3.0이며 macOS 번들의 표시 버전과 빌드 버전에도 반영한다.\n개발 실행 파일은 `resources/native` 링크에서 iiGUI 글꼴을 읽어 현재 프로세스에\n등록한다. 설치된 macOS 앱은 번들 안의 글꼴을 우선 사용하고 필요한 SDK 동적\n라이브러리와 독립 `DaymarkAgent`, Python 클라이언트를 번들에 포함한다. 빌드 시\n`build/Daymark.app`에는 개발용 애드혹 서명을 적용한다. 설치 후보는 선택한 배포\n신원으로 서명할 수 있으며 작업 공간의 빌드 경로 없이 의존성을 찾아야 한다.\n설치 후보는 `cmake --install build --prefix <빈-스테이징-디렉터리>`로 만들고\n그 안의 `Daymark.app`을 `/Applications`로 이동한다. 에이전트 실행 파일은 번들의\n`Contents/MacOS/DaymarkAgent`, Python 클라이언트는\n`Contents/Resources/python/calendar_client.zip`에 있다. ZIP에서 가져오면 앱 번들에\n바이트코드 캐시를 쓰지 않는다. 개발자 서명과 Apple 공증은 별도의 절차이다.\n",
+      "id": "b000103"
+    },
+    {
+      "kind": "blank",
+      "start_line": 467,
+      "end_line": 467,
+      "raw": "\n",
+      "id": "b000104"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 468,
+      "end_line": 472,
+      "raw": "The application opens its local workspace without an identity entry or onboarding.\nThe agent offers the durable Daymark workspace and an explicitly separate\nephemeral workspace for existing callers. The GUI refreshes durable agent\nchanges after active drafts and confirmations close. An external event can be edited only when its calendar is writable;\nchanges are sent to its selected account and are not copied into the local store.\n",
+      "id": "b000105"
+    },
+    {
+      "kind": "blank",
+      "start_line": 473,
+      "end_line": 473,
+      "raw": "\n",
+      "id": "b000106"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 474,
+      "end_line": 479,
+      "raw": "On desktop, the explicit `--iisaccson-stdin` command reads a bounded prompt\nfrom standard input and requests an answer from the same-user Society daemon.\nIt waits for the daemon’s model-ready event without opening the Calendar window\nor loading model weights in Calendar. The response is scoped to this request;\nunavailable or failed daemon/model states produce a nonzero result. This command\ndoes not add a calendar UI feature or a mobile transport.\n",
+      "id": "b000107"
+    },
+    {
+      "kind": "blank",
+      "start_line": 480,
+      "end_line": 480,
+      "raw": "\n",
+      "id": "b000108"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 481,
+      "end_line": 485,
+      "raw": "A Calendar C++ caller can explicitly submit a resident-model request to its\niiSDKCore worker executor and receive completion on its event-loop sender.\nNo worker is created until the caller submits work. Cancelling the request\ncloses its connection and reports cancellation; destroying its handle suppresses\nlate callbacks. The daemon continues to own and retain the model.\n",
+      "id": "b000109"
+    },
+    {
+      "kind": "blank",
+      "start_line": 486,
+      "end_line": 486,
+      "raw": "\n",
+      "id": "b000110"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 487,
+      "end_line": 489,
+      "raw": "Desktop builds require the `iiSocietyHelperNative` 0.12 package and a compatible\n`iiJson` package. Install the SDK or set `iiSocietyHelperNative_DIR` to the\nmatching staged CMake package. Model loading stays inside Society’s daemon.\n",
+      "id": "b000111"
+    },
+    {
+      "kind": "blank",
+      "start_line": 490,
+      "end_line": 490,
+      "raw": "\n",
+      "id": "b000112"
+    },
+    {
+      "kind": "heading",
+      "start_line": 491,
+      "end_line": 491,
+      "raw": "## 외부 캘린더 동기화 경계\n",
+      "level": 2,
+      "title": "외부 캘린더 동기화 경계",
+      "id": "b000113"
+    },
+    {
+      "kind": "blank",
+      "start_line": 492,
+      "end_line": 492,
+      "raw": "\n",
+      "id": "b000114"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 493,
+      "end_line": 499,
+      "raw": "Daymark는 iisacc 로그인 없이 호스트 소유 작업 공간에서 iiCalendarIntegration 범용 계정 관리자를\n사용한다. 외부 공급자의 인증은 별도 소유하며 계정과 지정 구간의 일정을 작업 스레드에서\n가져온다. 표시용 스냅샷은 외부 캘린더별로 교체하며 원격 데이터는 로컬 편집 가능한\n항목으로 취급하지 않는다. 새 이벤트는 쓰기 응답을 이용해 로드된 구간에 즉시\n반영하며 다시 조회하지 않는다. 작업 목록은 Google의 기본 식별자를 바로 사용하고,\nOutlook은 목록을 조회해 캐시한다. 연결 해제나 작업 공간 폐기 시 해당 계정의\n스냅샷을 제거한다.\n",
+      "id": "b000115"
+    },
+    {
+      "kind": "blank",
+      "start_line": 500,
+      "end_line": 500,
+      "raw": "\n",
+      "id": "b000116"
+    },
+    {
+      "kind": "heading",
+      "start_line": 501,
+      "end_line": 501,
+      "raw": "### 호스트 연결 절차\n",
+      "level": 3,
+      "title": "호스트 연결 절차",
+      "id": "b000117"
+    },
+    {
+      "kind": "blank",
+      "start_line": 502,
+      "end_line": 502,
+      "raw": "\n",
+      "id": "b000118"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 503,
+      "end_line": 504,
+      "raw": "빌드에는 `CalendarWorkspaceIdentity`와 `setWorkspace`를 제공하는 최신 iiCalendarIntegration\n패키지가 필요하다. 이전 설치본에는 이 API가 없다.\n",
+      "id": "b000119"
+    },
+    {
+      "kind": "blank",
+      "start_line": 505,
+      "end_line": 505,
+      "raw": "\n",
+      "id": "b000120"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 506,
+      "end_line": 520,
+      "raw": "호스트는 `LoginViewModel::setProviderRequest`에 즉시 반환하는 제공자 선택\n콜백을 설치하고 `openExternalWorkspace`에 앱 소유 식별자를 전달한다. 현재\n작업 공간의 계정은 독립 세션으로 보존하고, 새 연결은 별도 세션에서 검증한\n뒤 게시한다. 같은 계정을 다시 연결하면 새 스냅샷을 게시한 후 이전 세션을 닫는다.\n외부 인증과 키체인 보관은 호스트의 책임이다. 완료된 인증으로 얻은 자격 증명은\n`externalSession`의 서버 제공자 연결 메서드에 전달한다. Google의 제품 연결은 사용자가 명시적으로 선택한 macOS 시스템 원본만 사용한다.\n연결과 `synchronize(accountId, window)`는 작업 스레드에서 실행한다. 호스트는\n반환된 스냅샷과 작업 시작 시 보유한 `shared_ptr<CalendarSession>`을 UI 스레드에\n전달해 `publishExternal`을 호출한다. 세션 교체 또는 로그아웃 이후의 결과는\n거부한다. 연결 해제 또는 비활성화 후 `removeExternal`로 화면 스냅샷을 지운다.\n기본 GUI 호스트는 차단될 수 있는 작업 스레드 생성을 네이티브 이벤트 루프에\n진입하기 전에 마친다. 연결·목록 조회·쓰기는 이 한 작업자를 공유한다.\n기본 호스트는 직접 서버 인증을 확인한 뒤 현재 날짜 주변 구간을 조회한다.\n인증된 계정은 보안 저장소에서 재시작 시 복원하고, 표시 기간이 빠졌을 때와\n5분마다 재동기화한다.\n",
+      "id": "b000121"
+    },
+    {
+      "kind": "blank",
+      "start_line": 521,
+      "end_line": 521,
+      "raw": "\n",
+      "id": "b000122"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 522,
+      "end_line": 524,
+      "raw": "작업 공간의 외부 스냅샷은 계정별로 교체되며 같은 캘린더·일정 ID의 충돌을\n거부한다. 외부 일정은 로컬 저장소에 복제하지 않고 제공자의 응답이 확인될 때 갱신한다.\n`CalendarSession::connectionDocument()`에는 자격 증명이 포함되지 않는다.\n",
+      "id": "b000123"
+    },
+    {
+      "kind": "blank",
+      "start_line": 525,
+      "end_line": 525,
+      "raw": "\n",
+      "id": "b000124"
+    },
+    {
+      "kind": "heading",
+      "start_line": 526,
+      "end_line": 526,
+      "raw": "## 브라우저 OAuth 계약\n",
+      "level": 2,
+      "title": "브라우저 OAuth 계약",
+      "id": "b000125"
+    },
+    {
+      "kind": "blank",
+      "start_line": 527,
+      "end_line": 527,
+      "raw": "\n",
+      "id": "b000126"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 528,
+      "end_line": 540,
+      "raw": "Outlook의 OAuth 클라이언트가 설정된 경우 시스템 브라우저,\nAuthorization Code와 PKCE S256, 임의의 state와 루프백 반환 주소를 사용한다.\nOutlook은 캘린더와 Tasks 읽기·쓰기 범위를 요청한다. 아래 Google 직접 OAuth 설명은\n별도 테스트 호스트의 레거시 기능이며 제품의 Google 시스템 캘린더 경로에는 적용하지 않는다. 기존 연결은 새 범위에 동의하도록 다시 연결해야 한다.\n토큰 교환과 계정 조회에 성공한 후에만 연결을 게시한다. 직접 인증은 기기 경로로\n전환하지 않는다. 등록된 Daymark 클라이언트 ID가 없으면 선택지는 유지하고 연결 시\n설정이 필요하다고 알린다. 사용자 설정 파일에 등록 정보를 나중에 제공한 경우\n다시 빌드하거나 앱을 재시작하지 않고 다음 연결 시도에서 다시 읽는다. 환경 변수는\n현재 프로세스의 값을 읽는다.\n빌드의 검증 표시는 실제 서비스 확인 여부를 기록하며, 등록된 클라이언트의 연결\n시도 자체를 막지 않는다. 제공자 오류 중 사용자 거부, 등록·리디렉션·범위 오류,\n만료와 일시 장애를 구분하되 서버의 오류 설명이나 자격 증명은 화면·로그에 노출하지\n않는다. 취소·만료·상태 불일치는 연결이 아니다.\n",
+      "id": "b000127"
+    },
+    {
+      "kind": "blank",
+      "start_line": 541,
+      "end_line": 541,
+      "raw": "\n",
+      "id": "b000128"
+    },
+    {
+      "kind": "heading",
+      "start_line": 542,
+      "end_line": 542,
+      "raw": "### 브라우저 인증 설정과 제한\n",
+      "level": 3,
+      "title": "브라우저 인증 설정과 제한",
+      "id": "b000129"
+    },
+    {
+      "kind": "blank",
+      "start_line": 543,
+      "end_line": 543,
+      "raw": "\n",
+      "id": "b000130"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 544,
+      "end_line": 544,
+      "raw": "Google 관련 설정은 제품이 아닌 레거시 테스트 호스트에만 적용된다.\n",
+      "id": "b000131"
+    },
+    {
+      "kind": "blank",
+      "start_line": 545,
+      "end_line": 545,
+      "raw": "\n",
+      "id": "b000132"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 546,
+      "end_line": 560,
+      "raw": "배포자는 빌드 시 `DAYMARK_GOOGLE_CLIENT_ID`와 `DAYMARK_MICROSOFT_CLIENT_ID`를\nCMake 설정으로 제공해 공개 클라이언트 식별자를 앱 바이너리에 포함한다.\nGoogle이 요구하는 데스크톱 클라이언트 값은 `DAYMARK_GOOGLE_CLIENT_SECRET`으로\n제공한다. 데스크톱 클라이언트에 포함된 값은 기밀 자격 증명으로 취급할 수 없다.\n사용자는 프로젝트나 클라이언트를 만들거나 설정 파일을 작성할 필요가 없다.\n개발용 환경 변수는 앱에 포함된 값을 덮어쓸 수 있으며, 포함된 ID가 없을 때\n기존 개발용 사용자 OAuth 설정 파일도 호환 경로로 읽는다. 환경 변수로\n클라이언트 ID를 제공하면 해당 제공자는 같은 환경의 설정을 우선 사용한다.\n이 파일에는 사용자 액세스 토큰이나 리프레시 토큰을 저장하지 않는다.\n현재 확인된 Daymark 등록 식별자가 없어 실제 직접 로그인은 검증되지 않았다.\n등록된 브라우저 반환 방식은 Google의 루프백 IP와 Microsoft의 `http://localhost/callback`\n공용 클라이언트 설정이어야 한다. Microsoft는 localhost 포트를 무시하지만\n경로는 일치시켜야 한다. ID가 없으면 연결 버튼을 눌렀을 때 필요한 등록 설정을\n표시한다. 검증되지 않은 등록도 사용자가 연결을 시도할 수 있지만 실제 제공자의\n인증과 캘린더 조회가 확인되기 전까지 성공하거나 검증된 것으로 표시하지 않는다.\n",
+      "id": "b000133"
+    },
+    {
+      "kind": "blank",
+      "start_line": 561,
+      "end_line": 561,
+      "raw": "\n",
+      "id": "b000134"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 562,
+      "end_line": 570,
+      "raw": "인증 요청은 일회용 무작위 state와 PKCE S256을 사용한다. 리스너는 루프백에만\n바인딩하고 요청·응답 크기와 대기 시간을 제한한다. 상태가 다른 요청은 거부하고\n사용자가 취소하면 실패 처리한다. 토큰은 HTTPS 고정 엔드포인트에서 교환하며\n액세스 토큰 만료 시 리프레시 토큰을 사용하며, 교체된 토큰을 보안 저장소에 반영한다.\n재실행 때 저장된 공급자 계정과 동일한 주체인지 확인한다. 브라우저 페이지는 사용자가\nDaymark로 돌아오도록 안내하며 실제 연결 성공은 앱에서 캘린더 조회 후 표시한다.\n표시 구간은 연결 시 현재 날짜 기준 이전 42일과 이후 400일이다.\n화면에 필요한 구간이 없으면\n새 구간을 불러오고, 실행 중인 계정은 5분 간격으로 다시 조회한다.\n",
+      "id": "b000135"
+    },
+    {
+      "kind": "blank",
+      "start_line": 571,
+      "end_line": 571,
+      "raw": "\n",
+      "id": "b000136"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 572,
+      "end_line": 573,
+      "raw": "테스트는 가짜 토큰 교환과 로컬 루프백 HTTP 요청만 사용하며 실제 계정이나\n공급자 등록을 사용하지 않는다. macOS에서 검증하며 Windows 실기기 검증은 별도이다.\n",
+      "id": "b000137"
+    },
+    {
+      "kind": "blank",
+      "start_line": 574,
+      "end_line": 574,
+      "raw": "\n",
+      "id": "b000138"
+    },
+    {
+      "kind": "heading",
+      "start_line": 575,
+      "end_line": 575,
+      "raw": "## 직접 로그인과 연결 복원 요구사항\n",
+      "level": 2,
+      "title": "직접 로그인과 연결 복원 요구사항",
+      "id": "b000139"
+    },
+    {
+      "kind": "blank",
+      "start_line": 576,
+      "end_line": 576,
+      "raw": "\n",
+      "id": "b000140"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 577,
+      "end_line": 582,
+      "raw": "Outlook 직접 연결은 배포자가 포함한 공개 클라이언트 식별자를 사용한다. Google은 위 macOS 시스템 캘린더 계약을 따른다.\n사용자에게 클라우드 프로젝트, 애플리케이션 등록이나 OAuth 설정 파일 생성을\n요구하지 않는다. 인증 코드와 PKCE는 시스템 브라우저에서 처리한다. 리프레시\n토큰은 운영체제의 보안 저장소에만 보관하며, 변경된 토큰은 저장소에 갱신한다.\n재실행 후 토큰을 갱신하고 동일한 제공자 계정인지 확인한 뒤 기존 연결을 복원한다.\n권한 거부, 인증 만료, 저장소 오류와 네트워크 오류는 성공으로 표시하지 않는다.\n",
+      "id": "b000141"
+    },
+    {
+      "kind": "blank",
+      "start_line": 583,
+      "end_line": 583,
+      "raw": "\n",
+      "id": "b000142"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 584,
+      "end_line": 586,
+      "raw": "[연결된 작업 영역](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=260-2454)은\n계정과 작업 목록을 함께 표시하고 날짜 없는 작업과 완료된 작업도 포함한다.\n버전과 목록이 확인된 작업은 완료·되돌리기, 제목·메모 편집과 확인 후 삭제를 지원한다.\n",
+      "id": "b000143"
+    },
+    {
+      "kind": "blank",
+      "start_line": 587,
+      "end_line": 587,
+      "raw": "\n",
+      "id": "b000144"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 588,
+      "end_line": 589,
+      "raw": "오프라인 등으로 저장된 계정이 모두 복원되지 않아도 로컬 작업 공간은 열려 있고,\nPreference에서 다시 연결하는 경우 기존 외부 작업 공간 식별자를 유지한다.\n",
+      "id": "b000145"
+    },
+    {
+      "kind": "blank",
+      "start_line": 590,
+      "end_line": 590,
+      "raw": "\n",
+      "id": "b000146"
+    },
+    {
+      "kind": "heading",
+      "start_line": 591,
+      "end_line": 591,
+      "raw": "## 0.3.0 안전성 요구사항\n",
+      "level": 2,
+      "title": "0.3.0 안전성 요구사항",
+      "id": "b000147"
+    },
+    {
+      "kind": "blank",
+      "start_line": 592,
+      "end_line": 592,
+      "raw": "\n",
+      "id": "b000148"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 593,
+      "end_line": 606,
+      "raw": "로컬 캘린더와 일정·작업은 앱을 닫은 뒤에도 같은 기기 사용자에게 보존한다.\n원격 계정 데이터와 자격 증명을 로컬 캘린더 데이터로 복제하지 않는다. 저장소를\n열거나 기록할 수 없으면 메모리 임시 저장으로 성공을 가장하지 않는다. 로그아웃은\n진행 중인 인증 작업을 무효화하고 보안 저장소의 삭제를 확인한 뒤 완료로 표시한다.\n취소되거나 폐기된 인증 작업은 삭제된 자격 증명을 다시 저장할 수 없다.\n연결된 계정은 화면 탐색에 필요한 기간이 아직 없을 때와 실행 중 정기적으로\n백그라운드에서 동기화한다. 같은 계정의 중복 요청을 합치고 실패하거나 해제된\n요청의 결과로 기존 표시나 다른 계정을 덮어쓰지 않는다.\n저장된 계정의 복원이 모두 실패해도 저장된 로컬 캘린더가 있으면 열어 볼 수 있다.\nmacOS 배포 서명 신원이 지정되면 번들과 포함된 코드는 동일한 개발자 신원,\n강화된 런타임, 타임스탬프로 서명한다. 신원이 없으면 개발용 애드혹 서명이다.\nWindows 자격 증명은 운영체제 항목 크기 한도를 넘을 때도 보호 저장소의 여러\n항목으로 안전하게 저장하며, 새 문서가 완성된 뒤에만 기존 문서를 교체한다.\n저장 실패 시 기존 연결을 보존하고 로그아웃은 남은 모든 조각을 삭제한다.\n",
+      "id": "b000149"
+    },
+    {
+      "kind": "blank",
+      "start_line": 607,
+      "end_line": 607,
+      "raw": "\n",
+      "id": "b000150"
+    },
+    {
+      "kind": "heading",
+      "start_line": 608,
+      "end_line": 608,
+      "raw": "## 계정 사이드바와 Preference 창\n",
+      "level": 2,
+      "title": "계정 사이드바와 Preference 창",
+      "id": "b000151"
+    },
+    {
+      "kind": "blank",
+      "start_line": 609,
+      "end_line": 609,
+      "raw": "\n",
+      "id": "b000152"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 610,
+      "end_line": 617,
+      "raw": "[Accounts 사이드바와 상단 도구 막대](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=51-1198)는\n계정별 캘린더를 들여쓰기하고 개별 표시 선택과 계정 추가 진입점을 제공한다.\n계정 선택 및 로그아웃은 별도의 [Preference 창](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=119-1671)에서 처리한다.\nPreference 창의 계정 선택은 기존 작업 공간과 연결을 유지하며, 창을 다시 열어도\n동일한 뷰모델 상태를 사용한다. 상단에서는 제목과 요약을 제거하고 4개 보기\n세그먼트를 LVUI 기본 크기로 표시한다. 일정·작업 생성과 각 보기의 동작은 유지한다.\nPreference 창은 네이티브 앱 메뉴의 가용 여부와 관계없이 창 제어 영역의\n설정 아이콘으로 연다. 메뉴와 단축키가 제공되는 환경에서는 이 경로도 유지한다.\n",
+      "id": "b000153"
+    },
+    {
+      "kind": "blank",
+      "start_line": 618,
+      "end_line": 618,
+      "raw": "\n",
+      "id": "b000154"
+    },
+    {
+      "kind": "heading",
+      "start_line": 619,
+      "end_line": 619,
+      "raw": "## 타이틀바 없는 창 제어와 Preference 진입\n",
+      "level": 2,
+      "title": "타이틀바 없는 창 제어와 Preference 진입",
+      "id": "b000155"
+    },
+    {
+      "kind": "blank",
+      "start_line": 620,
+      "end_line": 620,
+      "raw": "\n",
+      "id": "b000156"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 621,
+      "end_line": 625,
+      "raw": "[macOS 창 제어 배치](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=123-1558)에서\n시스템 타이틀바를 비활성화하고 운영체제의 창 버튼을 위한 왼쪽 영역을 유지한다.\n반대쪽 LVUI 설정 아이콘은 로컬 작업 공간에서 Preference 창을 연다.\n버튼 사이의 빈 영역을 기본 마우스 버튼으로 누르면 해당 운영체제의 창 이동을\n요청한다. 드래그 영역은 설정 및 창 제어 버튼의 입력 영역과 분리한다.\n",
+      "id": "b000157"
+    },
+    {
+      "kind": "blank",
+      "start_line": 626,
+      "end_line": 626,
+      "raw": "\n",
+      "id": "b000158"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 627,
+      "end_line": 630,
+      "raw": "[Windows·Linux 창 제어 배치](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=124-1775)는\n오른쪽에 LVUI 최소화·최대화 또는 복원·닫기 버튼을 두고 왼쪽 설정 아이콘을\n제공한다. 닫기는 기존 창 닫기 승인 경로를 따른다. 타이틀바 아래의 작업 공간과\n달력은 남은 높이에 맞게 배치한다. 네이티브 메뉴 단축키도 유지한다.\n",
+      "id": "b000159"
+    },
+    {
+      "kind": "blank",
+      "start_line": 631,
+      "end_line": 631,
+      "raw": "\n",
+      "id": "b000160"
+    },
+    {
+      "kind": "heading",
+      "start_line": 632,
+      "end_line": 632,
+      "raw": "## 로컬 작업 공간 시작과 계정 연결\n",
+      "level": 2,
+      "title": "로컬 작업 공간 시작과 계정 연결",
+      "id": "b000161"
+    },
+    {
+      "kind": "blank",
+      "start_line": 633,
+      "end_line": 633,
+      "raw": "\n",
+      "id": "b000162"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 634,
+      "end_line": 638,
+      "raw": "온보딩과 필수 계정 연결 모달은 없다. 앱은 저장된 로컬 캘린더와 설정을 열어\n현재 날짜의 작업 공간을 표시한다. 저장소를 열지 못하면 임시 저장으로 성공을\n가장하지 않고 화면에 오류와 재시도를 제공한다. 시작 시 새 계정 연결이나 권한 요청은\n발생하지 않는다. 사용자가 명시적으로 Preference의 Accounts를 열어 계정을\n추가하며 기존에 승인된 직접 연결의 복원은 별도로 진행한다.\n",
+      "id": "b000163"
+    },
+    {
+      "kind": "blank",
+      "start_line": 639,
+      "end_line": 639,
+      "raw": "\n",
+      "id": "b000164"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 640,
+      "end_line": 643,
+      "raw": "이미 열린 로컬 작업 공간은 저장된 외부 계정 복원과 별개로 유지한다. 이전 버전의\n저장된 외부 작업 공간 식별자가 로컬 기본 식별자와 달라도 검증된 저장 자격 증명의\n복원은 로컬 데이터나 편집을 교체하지 않는다. 사용자가 새 연결을 시작하거나\n로그아웃해 폐기한 늦은 복원 결과는 적용하지 않는다.\n",
+      "id": "b000165"
+    },
+    {
+      "kind": "blank",
+      "start_line": 644,
+      "end_line": 644,
+      "raw": "\n",
+      "id": "b000166"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 645,
+      "end_line": 646,
+      "raw": "제품의 Google 연결은 macOS 캘린더 전체 접근 권한과 사용자의 명시적 원본 선택을\n요청한다. 다른 기기 계정이나 미리 알림을 자동 연결하지 않는다.\n",
+      "id": "b000167"
+    },
+    {
+      "kind": "blank",
+      "start_line": 647,
+      "end_line": 647,
+      "raw": "\n",
+      "id": "b000168"
+    },
+    {
+      "kind": "heading",
+      "start_line": 648,
+      "end_line": 648,
+      "raw": "### 개인정보처리방침 링크\n",
+      "level": 3,
+      "title": "개인정보처리방침 링크",
+      "id": "b000169"
+    },
+    {
+      "kind": "blank",
+      "start_line": 649,
+      "end_line": 649,
+      "raw": "\n",
+      "id": "b000170"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 650,
+      "end_line": 657,
+      "raw": "Preference의 Advanced > Privacy and updates에는 사용자가 지정한 iisacc 기본\n개인정보처리방침 `https://iisacc.com/BuisnessInfo/PrivacyPolicy`를 기본 브라우저로\n여는 링크를 제공한다. 캘린더 권한이 없어도 로컬 작업 공간에서 Preference를\n열어 방침을 볼 수 있다.\n링크를 열어도 캘린더 권한을 요청하거나 계정·작업 공간 상태를 변경하지 않는다.\n브라우저를 열지 못하면 화면에 주소와 오류를 표시하고 재시도를 허용한다.\n이는 기존 웹사이트 정책을 연결하는 것으로, 그 내용의 Daymark 관련 충족 여부나\nApp Store Connect 등록을 완료했다는 뜻은 아니다.\n",
+      "id": "b000171"
+    },
+    {
+      "kind": "blank",
+      "start_line": 658,
+      "end_line": 658,
+      "raw": "\n",
+      "id": "b000172"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 659,
+      "end_line": 661,
+      "raw": "Preference에서 계정을 추가하거나 모든 연결 계정을 로그아웃해도 Daymark\n작업 공간과 캘린더, 일정, 작성 중인 Daymark 일정 및 현재 달력 선택은 보존한다.\n연결이 끊긴 외부 캘린더의 작성 내용은 유지하면서 저장할 수 없는 이유를 알린다.\n",
+      "id": "b000173"
+    },
+    {
+      "kind": "blank",
+      "start_line": 662,
+      "end_line": 662,
+      "raw": "\n",
+      "id": "b000174"
+    },
+    {
+      "kind": "heading",
+      "start_line": 663,
+      "end_line": 663,
+      "raw": "## 기존 일정의 제목·시간 수정\n",
+      "level": 2,
+      "title": "기존 일정의 제목·시간 수정",
+      "id": "b000175"
+    },
+    {
+      "kind": "blank",
+      "start_line": 664,
+      "end_line": 664,
+      "raw": "\n",
+      "id": "b000176"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 665,
+      "end_line": 669,
+      "raw": "편집 창은 열린 시점의 일정과 소유 계정 세션을 고정한다. 그 사이 원본이 수정·\n삭제되거나 연결 세션이 교체되면 작성 중인 내용을 유지하고 충돌을 표시한다. 로컬\n저장은 처음 읽은 리비전을 조건으로 원자적으로 수행한다. 원격 쓰기는 스냅샷과\n세션을 확인한다. 직접 Microsoft 연결이 일정 버전 식별자를 반환하지 않으면 덮어쓰기 위험이 있어\n요청을 보내지 않고 해당 제공자에서 확인하거나 수정하도록 안내한다.\n",
+      "id": "b000177"
+    },
+    {
+      "kind": "blank",
+      "start_line": 670,
+      "end_line": 670,
+      "raw": "\n",
+      "id": "b000178"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 671,
+      "end_line": 674,
+      "raw": "종일 일정의 화면 종료일은 사용자가 선택한 마지막 날짜를 포함한다. 같은 시작일과\n종료일은 하루짜리 일정이다. 저장소와 공급자의 종료일은 다음 날짜를 가리키는 기존\n배타적 계약을 유지하며 화면에 표시하거나 저장할 때만 변환한다. 취소·모드 전환·\n반복 발생 건 편집과 윤년·월말에도 선택한 실제 날짜 범위를 보존한다.\n",
+      "id": "b000179"
+    },
+    {
+      "kind": "blank",
+      "start_line": 675,
+      "end_line": 675,
+      "raw": "\n",
+      "id": "b000180"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 676,
+      "end_line": 682,
+      "raw": "쓰기 가능한 연결 캘린더의 일정은 제공자가 반환한 개별 발생 건을 대상으로 제목과\n시작·종료 시간만 수정한다. 반복 시리즈는 선택한 발생 건 하나만 변경하며 다른\n발생 건과 참석자·알림 등 수정하지 않은 속성을 보존한다. 읽기 전용 캘린더에는\n읽기 전용 표시를 하고 해당 일정의 편집과 이동을 허용하지 않는다. 주간 시간 격자와 종일 영역의\n일정을 드래그하면 요일과 시간을 바꾸되 원래 길이는 유지한다. 시간 지정 일정은\n15분 단위로 이동하며 종일 일정은 종료일의 배타성을 보존한다. 날짜 경계와 존재하지\n않거나 중복된 현지 시간은 검증하고 잘못된 이동은 거부한다.\n",
+      "id": "b000181"
+    },
+    {
+      "kind": "blank",
+      "start_line": 683,
+      "end_line": 683,
+      "raw": "\n",
+      "id": "b000182"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 684,
+      "end_line": 689,
+      "raw": "주간 보기에서 드래그가 시작되면 현재 대상 요일과 15분 눈금에 맞춘 시각, 일정 길이를\n격자의 윤곽과 상태 텍스트로 즉시 표시한다. 종일 항목은 종일 영역에 대상 날짜를\n표시한다. 읽기 전용, 표시된 주간·시간 격자 바깥, 존재하지 않거나 중복되는 현지\n시각, 지원하지 않는 항목은 놓을 수 없는 상태와 이유를 표시하며 저장하지 않는다.\n미리보기와 놓기 동작은 같은 계산을 사용하고, 드래그 중에는 원래 일정을 변경하지\n않는다. 포인터 취소·포커스 손실·작업 공간 변경 시 미리보기를 폐기한다.\n",
+      "id": "b000183"
+    },
+    {
+      "kind": "blank",
+      "start_line": 690,
+      "end_line": 690,
+      "raw": "\n",
+      "id": "b000184"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 691,
+      "end_line": 695,
+      "raw": "로컬 반복 일정은 놓은 뒤 저장 전에 선택한 발생 건만 바뀐다는 확인 창을 연다.\n외부 일정은 기기 제공자가 반복 여부를 항상 구분하지 못하므로 동일한 단일 발생 건\n범위 확인을 거친다. 확인 취소, 대상 일정이나 계정 세션의 변경, 권한 철회 시에는\n쓰기 요청을 보내지 않는다. 확인 후에도 제공자의 응답이 성공해야만 원격 변경을\n화면에 반영한다.\n",
+      "id": "b000185"
+    },
+    {
+      "kind": "blank",
+      "start_line": 696,
+      "end_line": 696,
+      "raw": "\n",
+      "id": "b000186"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 697,
+      "end_line": 699,
+      "raw": "외부 저장은 작업 스레드에서 실행한다. 응답이 성공하고 현재 계정 세션이 유지될 때만\n새 스냅샷을 게시한다. 저장 실패, 충돌, 취소 또는 세션 교체 시 기존 화면을 유지하고\n오류를 표시한다. 전송 결과가 불명확한 경우 외부 서비스에서 확인하도록 안내한다.\n",
+      "id": "b000187"
+    },
+    {
+      "kind": "blank",
+      "start_line": 700,
+      "end_line": 700,
+      "raw": "\n",
+      "id": "b000188"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 701,
+      "end_line": 702,
+      "raw": "Outlook은 [반복 일정의 인접 발생 건 날짜를 가로지르는 이동을 거부](https://learn.microsoft.com/en-us/graph/api/event-update?view=graph-rest-1.0)할 수 있다.\n이 경우 기존 스냅샷을 유지하고 실패를 표시한다.\n",
+      "id": "b000189"
+    },
+    {
+      "kind": "blank",
+      "start_line": 703,
+      "end_line": 703,
+      "raw": "\n",
+      "id": "b000190"
+    },
+    {
+      "kind": "heading",
+      "start_line": 704,
+      "end_line": 704,
+      "raw": "## 로컬 일정과 작업 삭제\n",
+      "level": 2,
+      "title": "로컬 일정과 작업 삭제",
+      "id": "b000191"
+    },
+    {
+      "kind": "blank",
+      "start_line": 705,
+      "end_line": 705,
+      "raw": "\n",
+      "id": "b000192"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 706,
+      "end_line": 722,
+      "raw": "[일정](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=244-2387),\n[작업](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=244-2398),\n[반복 일정의 한 회차](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=244-2409)는\n[상세 메뉴](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=245-2693)에서\n삭제를 선택한 뒤 확인해야 한다. 취소는 아무 데이터도 바꾸지 않는다.\n확인 중 원본이나 작업 공간이 바뀌면 삭제하지 않고 오류를 표시한다. 일반 로컬 일정과\n작업은 영구 삭제하며 숨김과 배지 메타데이터도 같은 트랜잭션에서 삭제한다. 반복\n일정은 명시적으로 선택한 한 회차만 제외하고 다른 회차와 분리된 일정을 보존한다.\n별도의 [시리즈 삭제 확인](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=246-2427)은\n원본 시리즈와 그 회차를 삭제한다. 기존에 독립 항목으로 분리된 편집·완료 회차의\n원본 관계는 확인할 수 없으므로 보존하며 이를 확인 전에 분명히 설명한다.\n[반복 작업의 한 회차](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=248-2430)와\n[작업 시리즈](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=248-2444)에도\n같은 범위와 확인·취소 계약을 적용한다.\n연결 일정은 별도 확인 후 선택한 한 회차만 삭제한다. 제공자는 참석자에게 취소를\n알릴 수 있다. 연결 작업의 삭제 역시 실제 계정과 목록을 확인한 뒤 수행한다.\n에이전트의 `event.delete`도 같은 로컬 삭제 범위와 오류 계약을 따른다.\n",
+      "id": "b000193"
+    },
+    {
+      "kind": "blank",
+      "start_line": 723,
+      "end_line": 723,
+      "raw": "\n",
+      "id": "b000194"
+    },
+    {
+      "kind": "heading",
+      "start_line": 724,
+      "end_line": 724,
+      "raw": "## 반복 작업의 회차별 완료\n",
+      "level": 2,
+      "title": "반복 작업의 회차별 완료",
+      "id": "b000195"
+    },
+    {
+      "kind": "blank",
+      "start_line": 725,
+      "end_line": 725,
+      "raw": "\n",
+      "id": "b000196"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 726,
+      "end_line": 733,
+      "raw": "반복 작업의 체크박스와 상세 메뉴에서 완료 상태를 바꾸면 사용자가 선택한 회차만\n별도 로컬 작업으로 보존하고 원본 시리즈에서 그 회차를 제외한다. 다른 회차의 완료\n상태와 알림은 유지한다. 분리된 회차는 다시 미완료로 되돌릴 수 있다. 숨겨진\n회차는 먼저 숨김을 해제해야 하며, 원본이 바뀌었거나 저장에 실패하면 아무 회차도\n바꾸지 않고 오류를 표시하며 해당 체크박스도 저장된 상태로 복구한다. 이 제한은 숨김 메타데이터가 서로 다른 저장 연결에서\n변경되어 생길 수 있는 부분 저장을 막기 위한 것이다.\n저장에 성공한 뒤 화면 갱신만 실패하면 저장된 결과를 취소하지 않고 그 사실을\n별도로 표시한다.\n",
+      "id": "b000197"
+    },
+    {
+      "kind": "blank",
+      "start_line": 734,
+      "end_line": 734,
+      "raw": "\n",
+      "id": "b000198"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 735,
+      "end_line": 737,
+      "raw": "에이전트의 `task.set_completed`에 `occurrenceStart`를 전달하면 한 회차에 같은\n규칙을 적용한다. 인자를 생략한 기존 API는 명시한 작업 원본의 완료 상태를 변경하므로\n반복 원본에는 시리즈 전체에 적용된다. GUI의 체크박스는 항상 회차 식별자를 전달한다.\n",
+      "id": "b000199"
+    },
+    {
+      "kind": "blank",
+      "start_line": 738,
+      "end_line": 738,
+      "raw": "\n",
+      "id": "b000200"
+    },
+    {
+      "kind": "heading",
+      "start_line": 739,
+      "end_line": 739,
+      "raw": "## 연결 작업과 시스템 알림\n",
+      "level": 2,
+      "title": "연결 작업과 시스템 알림",
+      "id": "b000201"
+    },
+    {
+      "kind": "blank",
+      "start_line": 740,
+      "end_line": 740,
+      "raw": "\n",
+      "id": "b000202"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 741,
+      "end_line": 751,
+      "raw": "[연결 작업 편집](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=259-7317)은\n제목, 메모, 시작과 기한 및 지원하는 기본 반복을 변경한다. 입력하지 않은 필드는\n보존하며 반복 변경은 시리즈에 적용됨을 안내한다. 완료·되돌리기와\n[삭제](https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=259-7324)는\n선택한 계정·목록의 스냅샷과 제공자 버전을 확인한다. 응답이 불명확하면 이전 화면과\n초안을 유지하며 제공자에서 확인하기 전 재시도를 막는다. Google의 할당된 작업은\n삭제 시 원본도 삭제될 수 있음을 경고한다. 반복 연결 작업의 완료와 삭제, 버전이\n없는 작업의 변경은 안전한 범위를 확인할 수 없어 허용하지 않는다. Google Tasks는\n날짜만 저장하며 시간·시작 날짜·반복 편집은 해당 API가 제공하지 않아 거부한다.\nMicrosoft 작업의 메모가 HTML 등 일반 텍스트로 보존할 수 없는 형식이면 원본을\n덮어쓰지 않도록 해당 작업을 읽기 전용으로 표시한다.\n",
+      "id": "b000203"
+    },
+    {
+      "kind": "blank",
+      "start_line": 752,
+      "end_line": 752,
+      "raw": "\n",
+      "id": "b000204"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 753,
+      "end_line": 753,
+      "raw": "기존 기기 미리 알림 원본 연결 및 복원 기능은 제품 계정 연결에서 제공하지 않는다.\n",
+      "id": "b000205"
+    },
+    {
+      "kind": "blank",
+      "start_line": 754,
+      "end_line": 754,
+      "raw": "\n",
+      "id": "b000206"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 755,
+      "end_line": 763,
+      "raw": "macOS는 화면에 적용된 캘린더의 지원되는 표시 알림을 향후 1년 중 가장 가까운\n64개까지 운영체제에 예약한다. 캘린더 세트로 숨긴 원본의 알림은 유지하고 일반\n표시 전환으로 끈 캘린더는 제외한다. 반복 제외 회차와 완료·취소된 작업은 예약하지\n않는다. 실행 중에는 5분마다 계획을 갱신하며, 제한 초과와 권한·예약 실패 및\n표현할 수 없는 제공자 알림은 상태에 표시한다. 예약된 알림은 앱 종료 후 시스템이\n전달을 담당한다. 종료 중 원격 변경은 다시 실행해 동기화할 때까지 반영되지 않으며\n예약된 64건이 소진된 뒤의 알림도 앱을 다시 열기 전에는 추가되지 않는다.\n앱이 전면에 있는 동안에도 운영체제 알림을 배너 또는 알림 목록으로 표시하도록 요청한다.\n다른 플랫폼의 시스템 예약은 아직 지원하지 않는다.\n",
+      "id": "b000207"
+    },
+    {
+      "kind": "blank",
+      "start_line": 764,
+      "end_line": 764,
+      "raw": "\n",
+      "id": "b000208"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 765,
+      "end_line": 769,
+      "raw": "Daymark는 새 일정에 참석자를 추가하거나 초대를 전송하지 않는다. 기존 원본의\n참석자 정보는 보존한다. 이미 공유된 연결 일정을 삭제하면 제공자 정책에 따라\n취소 알림이 발송될 수 있으며 삭제 확인 창에서 알린다. 이 빌드에 등록된 OAuth\nMicrosoft 클라이언트가 포함되어 있지 않아 설정을 제공하지 않으면 Outlook 직접\n로그인을 사용할 수 없다.\n",
+      "id": "b000209"
+    },
+    {
+      "kind": "blank",
+      "start_line": 770,
+      "end_line": 770,
+      "raw": "\n",
+      "id": "b000210"
+    },
+    {
+      "kind": "heading",
+      "start_line": 771,
+      "end_line": 771,
+      "raw": "## 첫 연결과 복구\n",
+      "level": 2,
+      "title": "첫 연결과 복구",
+      "id": "b000211"
+    },
+    {
+      "kind": "blank",
+      "start_line": 772,
+      "end_line": 772,
+      "raw": "\n",
+      "id": "b000212"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 773,
+      "end_line": 783,
+      "raw": "Preference의 Accounts에는 연결된 외부 계정만 표시하며 iCloud와 Outlook의 직접\n연결 또는 Google의 macOS 시스템 캘린더 연결을 선택할 수 있다. 별도의 Add account 버튼 없이 제공자 선택지를 바로\n표시한다. Accounts 페이지만 열 때는 인증이나 임시 계정 선택을 시작하지 않는다.\n계정 선택은 메인 사이드바의 `+` 또는 제공자 선택으로 시작하며 인증은 제공자를\n선택했을 때만 시작한다.\n연결 취소와 연결 완료 후에도 다른 계정을 선택할 수 있다. 다른 달력 대화상자가\n연결을 막는 경우에는 인증을 시작하지 않고 이유를 표시한다. Daymark 자체 저장소는\n계정 목록에 표시하지 않는다.\n계정 연결 전에 Daymark 작업 공간이 열려 있으며, 실패하거나 취소된 연결은 성공으로\n표시하지 않고 기존 작업 공간과 이미 연결된 계정을 보존한다. 다시 열 때 기존 Daymark\n캘린더를 일정 작성 대상 목록에도 복원한다.\n",
+      "id": "b000213"
+    },
+    {
+      "kind": "blank",
+      "start_line": 784,
+      "end_line": 784,
+      "raw": "\n",
+      "id": "b000214"
+    },
+    {
+      "kind": "heading",
+      "start_line": 785,
+      "end_line": 785,
+      "raw": "## 반응형 주간 보기와 90분 빈 시간\n",
+      "level": 2,
+      "title": "반응형 주간 보기와 90분 빈 시간",
+      "id": "b000215"
+    },
+    {
+      "kind": "blank",
+      "start_line": 786,
+      "end_line": 786,
+      "raw": "\n",
+      "id": "b000216"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 787,
+      "end_line": 792,
+      "raw": "주간 타임라인은 창 너비에 맞게 우선 표시한다. 넓은 창에서는 계정, 미니 달력과\n예정 목록, 상세 열을 함께 표시하고, 공간이 부족해지면 보조 열을 접는다. 사용자는\n각 보조 열을 다시 열 수 있으며 좁은 창에서는 한 번에 하나만 연다. 날짜·선택과\n세로 스크롤 위치는 열 전환과 창 크기 변경으로 바뀌지 않는다. 좁은 창에서 일정을\n선택하면 타임라인을 보존하면서 상세 열을 연다. 격자에서 제목이 잘리더라도 상세\n열의 읽기 전용 여러 줄 필드에서 전체 제목을 스크롤하고 선택할 수 있다.\n",
+      "id": "b000217"
+    },
+    {
+      "kind": "blank",
+      "start_line": 793,
+      "end_line": 793,
+      "raw": "\n",
+      "id": "b000218"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 794,
+      "end_line": 802,
+      "raw": "`Find 90 min`은 선택한 주의 현재 시각 이후 90분 후보를 15분 눈금에 표시한다.\n후보는 빈 구간을 앞에서부터 겹치지 않게 채운 대표 선택지이며, 24시간을 대상으로\n한다. 한 후보는 같은 현지 날짜 안에서만 제안하며 자정을 가로지르는 후보는 만들지 않는다.\n표시 여부와 무관하게 모든 연결·로컬 캘린더의 busy 일정과 캘린더에 포함된 시간 지정 작업,\n종일 일정 및 반복 발생 건을 차단 구간에 포함한다. 취소 또는 free 항목은 차단하지\n않는다. 현지 시각이 존재하지 않거나 중복되거나 90분의 실제 경과 시간이 아닌\n시간대 전환 구간은 제안하지 않는다.\n후보와 기존 일정은 같은 시간 격자의 별도 선택 대상으로 표시한다. 후보가 표시 중인\nfree 일정과 겹치면 필요한 날에 추가 레인을 만들어 둘 다 선택할 수 있도록 한다.\n",
+      "id": "b000219"
+    },
+    {
+      "kind": "blank",
+      "start_line": 803,
+      "end_line": 803,
+      "raw": "\n",
+      "id": "b000220"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 804,
+      "end_line": 808,
+      "raw": "외부 계정은 후보 검색 전에 새로 조회한다. 조회가 진행 중이거나 실패했거나 대상\n주간을 다 읽지 못한 계정이 있으면 후보 대신 상태를 표시한다. 후보를 선택하면\n해당 90분을 채운 일정 작성 창과 쓰기 가능한 캘린더 선택을 바로 연다. 저장은\n사용자 확인을 필요로 하며, 원격 일정은 조회 이후에도 바뀔 수 있어 후보는 예약이\n아니다. 독립 MCP와 Python에서 제공하는 검색은 그 로컬 세션의 일정만 대상으로 한다.\n",
+      "id": "b000221"
+    },
+    {
+      "kind": "blank",
+      "start_line": 809,
+      "end_line": 809,
+      "raw": "\n",
+      "id": "b000222"
+    },
+    {
+      "kind": "heading",
+      "start_line": 810,
+      "end_line": 810,
+      "raw": "## 개인 일정과 작업 상세 계약\n",
+      "level": 2,
+      "title": "개인 일정과 작업 상세 계약",
+      "id": "b000223"
+    },
+    {
+      "kind": "blank",
+      "start_line": 811,
+      "end_line": 811,
+      "raw": "\n",
+      "id": "b000224"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 812,
+      "end_line": 816,
+      "raw": "Daymark는 개인 일정과 작업의 관리에 집중한다. 새 항목에서 초대 대상을 입력하거나\n초대를 보내지 않으며 가용 시간을 공유하는 기능도 제공하지 않는다. 과거에 저장된\n참석자 데이터와 연결 원본의 데이터는 삭제하거나 덮어쓰지 않는다. 과거의 초대\n거절 여부 표시 설정은 더 이상 노출하거나 적용하지 않으며 원본 일정은 다른 일반\n표시 조건에 따라 보인다.\n",
+      "id": "b000225"
+    },
+    {
+      "kind": "blank",
+      "start_line": 817,
+      "end_line": 817,
+      "raw": "\n",
+      "id": "b000226"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 818,
+      "end_line": 844,
+      "raw": "로컬 일정과 작업은 우선순위(0~9, 0은 미지정), 태그, 참고 링크, 반복 간격과\n반복 횟수를 저장하고 상세 화면에 표시한다. 작업은 완료 표시와 별도로 0~99%의\n진행률을 기록하고 예정 시간과 독립된 선택적 마감 시각을 지정할 수 있으며,\n완료는 기존 완료 동작으로 처리한다. 반복 작업의 마감은 원래 시작일부터의 현지\n날짜 차이와 마감의 현지 시각을 유지하며, 서머타임 등으로 없는 시각은 앞으로\n이동하고 중복 시각은 이른 시각을 사용한다. 원본 회차의 마감 인스턴트는 그대로\n보존한다. 마감이 예정 표시 범위 안에 있으면 작업의 예정 시간이 이미 지났더라도\n목록에서 마감 날짜를 기준으로 볼 수 있다. 알림은 마감이 아니라 예정 시작\n시각을 기준으로 한다. 기존 값을 수정하지 않으면\n세부 반복 규칙과 데이터는 보존한다. 잘못된 숫자, 범위, 링크와 태그는 저장 전에\n오류를 표시하며 기존 항목을 변경하지 않는다. 연결 일정·작업은 별도의 Daymark\n전용 개인화 값으로 우선순위·태그·URL을 지정할 수 있고 연결 작업에는 진행률과\n마감도 지정할 수 있다. 이 값은 공급자와 동기화되지 않으며 읽기 전용 원본도\n변경하지 않는다. 연결 항목을 처음 만드는 양식의 개인화 값과 연결 시리즈의 상세\n반복 편집은 아직 지원하지 않는다. 단일 반복 발생 건의 편집은 기존처럼\n제목과 일정만 바꾸며, 시리즈의 세부 속성을 함께 변경하지 않는다.\n마감이 지난 미완료 작업은 날짜와 함께 지연된 항목으로 계속 표시한다. 반복 작업은\n가장 오래된 미완료·비숨김 지연 회차를 표시하고 완료하면 다음 회차를 확인한다.\n반복 확장은 SDK의 스캔 제한을 넘으면 실패하며 과거 회차를 조용히 생략하지 않는다.\n부분 진행 중인 로컬 작업을 완료했다가 다시 열면 완료 직전의 진행률을 복원한다.\n로컬 반복 작업의 상세 편집은 분리되지 않은 시리즈에 적용된다는 사실을 저장 전에\n표시한다. 이미 분리한 완료 회차는 독립 항목으로 보존한다.\n기존 알림이 여러 개일 때 일반 정보만 편집하면 알림 전체를 보존한다. 알림 선택을\n바꾸면 모든 기존 알림을 선택한 단일 알림으로 대체함을 안내한다.\n진행률이나 마감이 있는 작업을 일정으로 바꾸려면 완료된 작업은 먼저 다시 열고,\n남은 진행률을 0으로 설정하며 마감을 지워야 한다. 유형 변경으로 작업 속성을 숨기거나\n조용히 지우지 않는다.\n",
+      "id": "b000227"
+    },
+    {
+      "kind": "blank",
+      "start_line": 845,
+      "end_line": 845,
+      "raw": "\n",
+      "id": "b000228"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 846,
+      "end_line": 848,
+      "raw": "MCP와 Python은 Daymark 자체 항목의 개인 속성을 제공하고 초대 인수를 거부한다.\n연결 항목의 Daymark 전용 개인화 값은 현재 MCP와 Python에서 읽거나 쓸 수 없다.\n연결 서비스에 요청하는 새 일정에는 참석자와 초대 요청을 포함하지 않는다.\n",
+      "id": "b000229"
+    },
+    {
+      "kind": "blank",
+      "start_line": 849,
+      "end_line": 849,
+      "raw": "\n",
+      "id": "b000230"
+    },
+    {
+      "kind": "heading",
+      "start_line": 850,
+      "end_line": 850,
+      "raw": "## 기기 인터넷 계정 목록 조회\n",
+      "level": 2,
+      "title": "기기 인터넷 계정 목록 조회",
+      "id": "b000231"
+    },
+    {
+      "kind": "blank",
+      "start_line": 851,
+      "end_line": 851,
+      "raw": "\n",
+      "id": "b000232"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 852,
+      "end_line": 856,
+      "raw": "명시적인 에이전트 조회 요청은 운영체제가 공개 API로 노출한 계정 저장소 항목을\n반환한다. 결과에는 공개된 식별자와 계정 종류를 담으며, 해당 계정 종류의 접근이\n허용된 경우에만 설명과 사용자명을 포함한다. 비밀번호·토큰 등 인증 정보는 읽지\n않고 저장하거나 외부에 전송하지 않는다. 조회는 캘린더 권한이나 로컬 작업 공간을\n요구하지 않으며, 캘린더 원본 선택·일정 읽기·계정 연결을 수행하지 않는다.\n",
+      "id": "b000233"
+    },
+    {
+      "kind": "blank",
+      "start_line": 857,
+      "end_line": 857,
+      "raw": "\n",
+      "id": "b000234"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 858,
+      "end_line": 863,
+      "raw": "macOS Accounts 공개 API는 사용 중단(deprecated) 상태이며 반환된 항목이 설정의\n인터넷 계정과 일치하거나 전체 계정을 포함하는지 확인하는 신호를 제공하지 않는다.\n목록에는 설정에 보이지 않는 계정이 포함될 수도 있다. 따라서 결과는 범위가 제한될\n수 있음을 명시한다. API가 목록을 반환하지 않거나 지원되지 않는 플랫폼에서는 빈 성공으로\n가장하지 않고 오류를 반환한다. EventKit 원본은 별도 식별자이므로 이름이 같다는\n이유로 인터넷 계정과 자동 연결하거나 일치한다고 추정하지 않는다.\n",
+      "id": "b000235"
+    },
+    {
+      "kind": "blank",
+      "start_line": 864,
+      "end_line": 864,
+      "raw": "\n",
+      "id": "b000236"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 865,
+      "end_line": 867,
+      "raw": "MCP `system.internet_accounts.list`와 Python 클라이언트에서 같은 결과를 반환한다.\n호출 전에는 운영체제 계정 저장소에 접근하지 않는다. 테스트는 모의 저장소와 주입된\n조회 함수를 사용하며 실제 기기의 계정이나 인증 정보를 사용하지 않는다.\n",
+      "id": "b000237"
+    },
+    {
+      "kind": "blank",
+      "start_line": 868,
+      "end_line": 868,
+      "raw": "\n",
+      "id": "b000238"
+    },
+    {
+      "kind": "heading",
+      "start_line": 869,
+      "end_line": 869,
+      "raw": "## iCloud 서버 직접 연결\n",
+      "level": 2,
+      "title": "iCloud 서버 직접 연결",
+      "id": "b000239"
+    },
+    {
+      "kind": "blank",
+      "start_line": 870,
+      "end_line": 870,
+      "raw": "\n",
+      "id": "b000240"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 871,
+      "end_line": 877,
+      "raw": "Preference의 Accounts에서는 iCloud 서버에 직접 연결할 수 있다. Apple 계정과 앱 전용 암호는 사용자가 직접 입력하며 시스템의 캘린더 권한이나\nInternet Accounts 설정에 의존하지 않는다. 기본 Apple 계정 암호를 요구하지 않는다.\n암호는 시스템 보안 저장소 외에 기록하지 않으며 로그와 오류 메시지, 에이전트 인터페이스에\n노출하지 않는다. 취소·로그아웃 이후 늦은 인증 결과를 폐기하고, 명시적 로그아웃은\n저장된 연결 자격 증명도 제거한다. 저장된 계정은 재시작 시 같은 서버 principal인지\n확인한 뒤 복원하고 기존 로컬 캘린더를 유지한다. 현재 보안 저장소 어댑터는 macOS와\nWindows를 지원하며, 보안 저장소가 없는 환경은 연결을 성공으로 표시하지 않는다.\n",
+      "id": "b000241"
+    },
+    {
+      "kind": "blank",
+      "start_line": 878,
+      "end_line": 878,
+      "raw": "\n",
+      "id": "b000242"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 879,
+      "end_line": 886,
+      "raw": "HTTPS와 인증서 확인을 강제하고, iCloud 도메인 밖으로의 리디렉션이나 참조에는 자격\n증명을 전달하지 않는다. CalDAV principal, calendar-home-set과 캘린더 목록을 발견하고\n선택된 시간 범위의 일정은 CalDAV 서버의 반복 확장을 요청한다. XML과 iCalendar 응답의\n형식 오류, 누락된 필수 값, 크기 제한, 인증 실패와 연결 실패는 성공한 빈 목록으로\n처리하지 않는다. 사용자가 지원되지 않는 편집이나 할 일 작업을 요청할 경우 오류를\n알리고 원격 데이터를 변경하지 않는다. 직접 연결된 캘린더는 현재 읽기 전용이고\n미리 알림과 일정 알림은 가져오지 않는다. iCloud의 날짜 전용 종일 일정은 저장된 원본을 수정하지\n않고 현재 화면 시간대로 투영하므로 표시 시간대를 바꿔도 날짜가 바뀌지 않는다.\n",
+      "id": "b000243"
+    },
+    {
+      "kind": "blank",
+      "start_line": 887,
+      "end_line": 887,
+      "raw": "\n",
+      "id": "b000244"
+    },
+    {
+      "kind": "heading",
+      "start_line": 888,
+      "end_line": 888,
+      "raw": "## 서버 계정 전용 캘린더\n",
+      "level": 2,
+      "title": "서버 계정 전용 캘린더",
+      "id": "b000245"
+    },
+    {
+      "kind": "blank",
+      "start_line": 889,
+      "end_line": 889,
+      "raw": "\n",
+      "id": "b000246"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 890,
+      "end_line": 894,
+      "raw": "외부 캘린더 계정은 iCloud와 Outlook에 직접 연결하거나 Google의 경우 사용자가 선택한\nmacOS 시스템 캘린더에 연결한다. 독립적인 기기 캘린더와 미리 알림 계정 선택은 제공하지 않는다. Daymark 자체 저장소의 캘린더는 외부 계정과 별개로 유지하며,\n계정이 없거나 OAuth를 사용할 수 없어도 일정·작업 생성과 편집이 가능하다. 이 저장소는\n연결된 계정으로 가장하지 않는다. 과거 Daymark 저장 데이터는 삭제하거나 임의의 서버\n계정으로 옮기지 않는다.\n",
+      "id": "b000247"
+    },
+    {
+      "kind": "blank",
+      "start_line": 895,
+      "end_line": 895,
+      "raw": "\n",
+      "id": "b000248"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 896,
+      "end_line": 900,
+      "raw": "앱은 계정이 없어도 현재 날짜의 달력을 표시하고 Preference의 Accounts에서 iCloud,\nGoogle, Outlook 연결을 선택할 수 있다. Google은 macOS 캘린더 권한과 원본 선택을\n요구하고 Outlook은 OAuth 클라이언트가 없을 때 필요한 설정을 설명한다.\n연결되지 않은 계정은 성공한 연결로 가장하지 않는다. iCloud 서버 연결의 기존 읽기\n전용 제약은 유지한다. 로그아웃 후에도 Daymark 자체 캘린더와 일정은 그대로 남는다.\n",
+      "id": "b000249"
+    },
+    {
+      "kind": "blank",
+      "start_line": 901,
+      "end_line": 901,
+      "raw": "\n",
+      "id": "b000250"
+    },
+    {
+      "kind": "heading",
+      "start_line": 902,
+      "end_line": 902,
+      "raw": "## 개인 캘린더 복구 작업 계약 (진행 중)\n",
+      "level": 2,
+      "title": "개인 캘린더 복구 작업 계약 (진행 중)",
+      "id": "b000251"
+    },
+    {
+      "kind": "blank",
+      "start_line": 903,
+      "end_line": 903,
+      "raw": "\n",
+      "id": "b000252"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 904,
+      "end_line": 905,
+      "raw": "이 절은 2026-11-29 제품 검토에서 지적된 결함을 수정하기 위한 작업 계약이다.\n이 절은 당시의 이력이며 현재 Google 연결은 위의 macOS 시스템 캘린더 계약을 따른다. 완료 여부는 검증 문서와 실제 검증 결과를 따른다.\n",
+      "id": "b000253"
+    },
+    {
+      "kind": "blank",
+      "start_line": 906,
+      "end_line": 906,
+      "raw": "\n",
+      "id": "b000254"
+    },
+    {
+      "kind": "list",
+      "start_line": 907,
+      "end_line": 927,
+      "raw": "- 일·주·월·연 보기를 실제 네이티브 창에서 전환해도 앱이 종료되지 않아야 하며,\n  기존 날짜와 화면 선택을 유지하고 연간 날짜·월 이동이 동작해야 한다.\n- 비어 있는 Daymark 작업공간에서는 일정·작업 작성이나 빈 시간 검색이\n  캘린더를 자동 생성하지 않는다. 사용자가 로컬 캘린더를 직접 만들거나\n  계정을 연결한 뒤 작성할 수 있으며 기존 데이터와 초안은 보존한다.\n- 에이전트가 실제 작업공간을 읽고 변경하는 경로는 영구 저장, GUI 동기화,\n  동시성·오류·세션 수명을 명시적으로 처리한다. 격리된 시험 세션과 실제\n  사용자 작업공간은 구분한다.\n- 서명된 macOS 앱 묶음 내부에 Python 캐시가 생성되어 서명이 깨지는 배포 경로를\n  제공하지 않는다.\n- 개인화된 일정·작업 정보와 캘린더 관리, 검색 및 안전한 데이터 이동·복구 경로를\n  제공한다. 서버가 지원하지 않는 값을 원격에 저장한 것처럼 표시하지 않으며,\n  원본 일정의 쓰기 권한과 실패는 존중한다.\n- 백업은 열려 있는 SQLite 저장소의 일관된 스냅샷이며, 기존 파일은 덮어쓰지 않는다.\n  복원은 입력을 먼저 검증하고 확인 이후 변경된 현재 저장소가 있다면 원자적으로\n  거부한다. 원격 계정 자격 증명이나 서버의 원본 데이터는 백업에 포함하지 않는다.\n- 각 설정 화면의 오류는 해당 작업과 수명에 한정한다. 상단 탐색 항목의 전체 이름은\n  읽을 수 있어야 하며 장식 요소는 접근성 탐색을 방해하지 않는다.\n- 실제 사용자 데이터를 변경하지 않는 독립 테스트 저장소에서 생성·조회·편집·반복·\n  완료·삭제·재실행 보존, 보기 전환 및 데이터 이동을 검증한다. 외부 인증과 실제\n  외부 동기화는 이 작업의 완료 판정에 포함하지 않는다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "일·주·월·연 보기를 실제 네이티브 창에서 전환해도 앱이 종료되지 않아야 하며, 기존 날짜와 화면 선택을 유지하고 연간 날짜·월 이동이 동작해야 한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "비어 있는 Daymark 작업공간에서는 일정·작업 작성이나 빈 시간 검색이 캘린더를 자동 생성하지 않는다. 사용자가 로컬 캘린더를 직접 만들거나 계정을 연결한 뒤 작성할 수 있으며 기존 데이터와 초안은 보존한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "에이전트가 실제 작업공간을 읽고 변경하는 경로는 영구 저장, GUI 동기화, 동시성·오류·세션 수명을 명시적으로 처리한다. 격리된 시험 세션과 실제 사용자 작업공간은 구분한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "서명된 macOS 앱 묶음 내부에 Python 캐시가 생성되어 서명이 깨지는 배포 경로를 제공하지 않는다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "개인화된 일정·작업 정보와 캘린더 관리, 검색 및 안전한 데이터 이동·복구 경로를 제공한다. 서버가 지원하지 않는 값을 원격에 저장한 것처럼 표시하지 않으며, 원본 일정의 쓰기 권한과 실패는 존중한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "백업은 열려 있는 SQLite 저장소의 일관된 스냅샷이며, 기존 파일은 덮어쓰지 않는다. 복원은 입력을 먼저 검증하고 확인 이후 변경된 현재 저장소가 있다면 원자적으로 거부한다. 원격 계정 자격 증명이나 서버의 원본 데이터는 백업에 포함하지 않는다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "각 설정 화면의 오류는 해당 작업과 수명에 한정한다. 상단 탐색 항목의 전체 이름은 읽을 수 있어야 하며 장식 요소는 접근성 탐색을 방해하지 않는다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "실제 사용자 데이터를 변경하지 않는 독립 테스트 저장소에서 생성·조회·편집·반복· 완료·삭제·재실행 보존, 보기 전환 및 데이터 이동을 검증한다. 외부 인증과 실제 외부 동기화는 이 작업의 완료 판정에 포함하지 않는다.",
+          "checked": null
+        }
+      ],
+      "id": "b000255"
+    },
+    {
+      "kind": "blank",
+      "start_line": 928,
+      "end_line": 928,
+      "raw": "\n",
+      "id": "b000256"
+    },
+    {
+      "kind": "heading",
+      "start_line": 929,
+      "end_line": 929,
+      "raw": "## 연결 항목 개인화, ICS 및 연간 접근성 계약 (2026-11-30)\n",
+      "level": 2,
+      "title": "연결 항목 개인화, ICS 및 연간 접근성 계약 (2026-11-30)",
+      "id": "b000257"
+    },
+    {
+      "kind": "blank",
+      "start_line": 930,
+      "end_line": 930,
+      "raw": "\n",
+      "id": "b000258"
+    },
+    {
+      "kind": "list",
+      "start_line": 931,
+      "end_line": 949,
+      "raw": "- 공급자가 지원하지 않는 개인화 값은 Daymark 소유 데이터로 별도 저장하고 그\n  저장 범위를 화면에 표시한다. 공급자 원본과 분리하고 읽기 전용 원본도\n  변경하지 않으며, 다른 계정·목록·항목에 값이 섞이지 않아야 한다. 원격 변경과\n  로컬 저장의 성공·실패는 별도로 확인하고 불확실한 결과를 성공으로 표시하지 않는다.\n- ICS는 일정과 작업의 날짜, 시간대, 종일 범위, 반복, 예외와 개인화 값이\n  의미를 잃지 않게 가져오고 내보낸다. 처리할 수 없는 내용은 그 사실과 이유를\n  알리며 기존 데이터에 부분 반영하거나 기존 파일을 덮어쓰지 않는다.\n- ICS 파일의 대상은 Daymark 캘린더이다. 지원하는 일·주·월·년 반복과 EXDATE,\n  RDATE, 표시 알림은 보존한다. 임의 VTIMEZONE 규칙, 날짜만 있는 작업 마감,\n  RECURRENCE-ID 수정 회차, 지원하지 않는 속성 및 완전하지 않은 연결 계정 원본은\n  조용히 변환하지 않고 실패한다. 여러 응용 프로그램 간 이동 시 Daymark 전용\n  작업 세부 정보는 `X-DAYMARK-*` 속성을 읽는 프로그램에서만 복원될 수 있다.\n  생성한 UID는 로컬 일정에 저장해 다음 내보내기에서도 유지한다. 내보내기 파일\n  쓰기에 실패한 경우에도 해당 내부 UID만 저장될 수 있다.\n  최대 파일 크기는 16 MiB, 항목 수는 10,000개, 서로 다른 시간대는 32개이다.\n  시간대가 없는 부동 시간은 가져오기 시 현재 표시 시간대로 해석한다.\n- 연간 보기의 월과 날짜는 운영체제 접근성 API의 계층으로 노출되며 날짜 선택은\n  화면 조작과 같은 동작을 한다. 위젯 스냅샷 단위 검사뿐 아니라 실제 네이티브\n  접근성 클라이언트에서 트리 탐색과 날짜 동작을 검증한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "공급자가 지원하지 않는 개인화 값은 Daymark 소유 데이터로 별도 저장하고 그 저장 범위를 화면에 표시한다. 공급자 원본과 분리하고 읽기 전용 원본도 변경하지 않으며, 다른 계정·목록·항목에 값이 섞이지 않아야 한다. 원격 변경과 로컬 저장의 성공·실패는 별도로 확인하고 불확실한 결과를 성공으로 표시하지 않는다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "ICS는 일정과 작업의 날짜, 시간대, 종일 범위, 반복, 예외와 개인화 값이 의미를 잃지 않게 가져오고 내보낸다. 처리할 수 없는 내용은 그 사실과 이유를 알리며 기존 데이터에 부분 반영하거나 기존 파일을 덮어쓰지 않는다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "ICS 파일의 대상은 Daymark 캘린더이다. 지원하는 일·주·월·년 반복과 EXDATE, RDATE, 표시 알림은 보존한다. 임의 VTIMEZONE 규칙, 날짜만 있는 작업 마감, RECURRENCE-ID 수정 회차, 지원하지 않는 속성 및 완전하지 않은 연결 계정 원본은 조용히 변환하지 않고 실패한다. 여러 응용 프로그램 간 이동 시 Daymark 전용 작업 세부 정보는 `X-DAYMARK-*` 속성을 읽는 프로그램에서만 복원될 수 있다. 생성한 UID는 로컬 일정에 저장해 다음 내보내기에서도 유지한다. 내보내기 파일 쓰기에 실패한 경우에도 해당 내부 UID만 저장될 수 있다. 최대 파일 크기는 16 MiB, 항목 수는 10,000개, 서로 다른 시간대는 32개이다. 시간대가 없는 부동 시간은 가져오기 시 현재 표시 시간대로 해석한다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "연간 보기의 월과 날짜는 운영체제 접근성 API의 계층으로 노출되며 날짜 선택은 화면 조작과 같은 동작을 한다. 위젯 스냅샷 단위 검사뿐 아니라 실제 네이티브 접근성 클라이언트에서 트리 탐색과 날짜 동작을 검증한다.",
+          "checked": null
+        }
+      ],
+      "id": "b000259"
+    },
+    {
+      "kind": "blank",
+      "start_line": 950,
+      "end_line": 950,
+      "raw": "\n",
+      "id": "b000260"
+    },
+    {
+      "kind": "heading",
+      "start_line": 951,
+      "end_line": 951,
+      "raw": "## 외부 계정 직접 동기화 재시도 계약 (2026-11-30)\n",
+      "level": 2,
+      "title": "외부 계정 직접 동기화 재시도 계약 (2026-11-30)",
+      "id": "b000261"
+    },
+    {
+      "kind": "blank",
+      "start_line": 952,
+      "end_line": 952,
+      "raw": "\n",
+      "id": "b000262"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 953,
+      "end_line": 959,
+      "raw": "외부 계정의 일정 조회는 사용자 기기에서 수행한다. Google은 선택한 macOS 시스템\n캘린더를 사용하며 iCloud와 Outlook은 각 제공자에 직접 연결한다. 조회가 실패하면 마지막으로 확인한 스냅샷과 오류 표시를 보존하고\n해당 계정에 대해 완료 시점부터 5분 동안 자동 재요청을 보류한다. 이 기간에는\n시계 갱신과 다른 날짜 선택이 반복 요청을 유발하지 않는다. 사용자가 빈 시간\n검색을 다시 열면 명시적인 재시도 한 번을 허용한다. 다른 계정은 독립적으로\n동기화할 수 있으며 보류 시간이 지나면 현재 표시 기간을 다시 조회한다. 계정\nOutlook 직접 연결과 실제 서비스 접근에는 등록된 제공자 클라이언트가 필요하다.\n",
+      "id": "b000263"
+    }
+  ],
+  "outline": [
+    {
+      "block_id": "b000001",
+      "parent_id": null,
+      "level": 1,
+      "title": "Daymark application foundation",
+      "anchor": "daymark-application-foundation",
+      "start_line": 1
+    },
+    {
+      "block_id": "b000003",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "macOS 앱 아이콘 계약",
+      "anchor": "macos-앱-아이콘-계약",
+      "start_line": 3
+    },
+    {
+      "block_id": "b000011",
+      "parent_id": "b000003",
+      "level": 3,
+      "title": "macOS Google 시스템 캘린더 계약",
+      "anchor": "macos-google-시스템-캘린더-계약",
+      "start_line": 23
+    },
+    {
+      "block_id": "b000017",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "달력 화면 계약",
+      "anchor": "달력-화면-계약",
+      "start_line": 40
+    },
+    {
+      "block_id": "b000023",
+      "parent_id": "b000017",
+      "level": 3,
+      "title": "기본 생성 설정 계약",
+      "anchor": "기본-생성-설정-계약",
+      "start_line": 65
+    },
+    {
+      "block_id": "b000029",
+      "parent_id": "b000017",
+      "level": 3,
+      "title": "날씨 기능 제거와 기존 데이터 보존 계약",
+      "anchor": "날씨-기능-제거와-기존-데이터-보존-계약",
+      "start_line": 86
+    },
+    {
+      "block_id": "b000033",
+      "parent_id": "b000017",
+      "level": 3,
+      "title": "작업 목록 표시 계약",
+      "anchor": "작업-목록-표시-계약",
+      "start_line": 94
+    },
+    {
+      "block_id": "b000037",
+      "parent_id": "b000017",
+      "level": 3,
+      "title": "로컬 캘린더 생성 계약",
+      "anchor": "로컬-캘린더-생성-계약",
+      "start_line": 103
+    },
+    {
+      "block_id": "b000041",
+      "parent_id": "b000017",
+      "level": 3,
+      "title": "캘린더 세트 계약",
+      "anchor": "캘린더-세트-계약",
+      "start_line": 114
+    },
+    {
+      "block_id": "b000047",
+      "parent_id": "b000017",
+      "level": 3,
+      "title": "세션과 기본값 복원",
+      "anchor": "세션과-기본값-복원",
+      "start_line": 143
+    },
+    {
+      "block_id": "b000051",
+      "parent_id": "b000017",
+      "level": 3,
+      "title": "보기 환경설정 계약",
+      "anchor": "보기-환경설정-계약",
+      "start_line": 152
+    },
+    {
+      "block_id": "b000081",
+      "parent_id": "b000017",
+      "level": 3,
+      "title": "달력 화면 구성",
+      "anchor": "달력-화면-구성",
+      "start_line": 274
+    },
+    {
+      "block_id": "b000093",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "DaymarkAgent와 Python",
+      "anchor": "daymarkagent와-python",
+      "start_line": 358
+    },
+    {
+      "block_id": "b000113",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "외부 캘린더 동기화 경계",
+      "anchor": "외부-캘린더-동기화-경계",
+      "start_line": 491
+    },
+    {
+      "block_id": "b000117",
+      "parent_id": "b000113",
+      "level": 3,
+      "title": "호스트 연결 절차",
+      "anchor": "호스트-연결-절차",
+      "start_line": 501
+    },
+    {
+      "block_id": "b000125",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "브라우저 OAuth 계약",
+      "anchor": "브라우저-oauth-계약",
+      "start_line": 526
+    },
+    {
+      "block_id": "b000129",
+      "parent_id": "b000125",
+      "level": 3,
+      "title": "브라우저 인증 설정과 제한",
+      "anchor": "브라우저-인증-설정과-제한",
+      "start_line": 542
+    },
+    {
+      "block_id": "b000139",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "직접 로그인과 연결 복원 요구사항",
+      "anchor": "직접-로그인과-연결-복원-요구사항",
+      "start_line": 575
+    },
+    {
+      "block_id": "b000147",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "0.3.0 안전성 요구사항",
+      "anchor": "030-안전성-요구사항",
+      "start_line": 591
+    },
+    {
+      "block_id": "b000151",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "계정 사이드바와 Preference 창",
+      "anchor": "계정-사이드바와-preference-창",
+      "start_line": 608
+    },
+    {
+      "block_id": "b000155",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "타이틀바 없는 창 제어와 Preference 진입",
+      "anchor": "타이틀바-없는-창-제어와-preference-진입",
+      "start_line": 619
+    },
+    {
+      "block_id": "b000161",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "로컬 작업 공간 시작과 계정 연결",
+      "anchor": "로컬-작업-공간-시작과-계정-연결",
+      "start_line": 632
+    },
+    {
+      "block_id": "b000169",
+      "parent_id": "b000161",
+      "level": 3,
+      "title": "개인정보처리방침 링크",
+      "anchor": "개인정보처리방침-링크",
+      "start_line": 648
+    },
+    {
+      "block_id": "b000175",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "기존 일정의 제목·시간 수정",
+      "anchor": "기존-일정의-제목시간-수정",
+      "start_line": 663
+    },
+    {
+      "block_id": "b000191",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "로컬 일정과 작업 삭제",
+      "anchor": "로컬-일정과-작업-삭제",
+      "start_line": 704
+    },
+    {
+      "block_id": "b000195",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "반복 작업의 회차별 완료",
+      "anchor": "반복-작업의-회차별-완료",
+      "start_line": 724
+    },
+    {
+      "block_id": "b000201",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "연결 작업과 시스템 알림",
+      "anchor": "연결-작업과-시스템-알림",
+      "start_line": 739
+    },
+    {
+      "block_id": "b000211",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "첫 연결과 복구",
+      "anchor": "첫-연결과-복구",
+      "start_line": 771
+    },
+    {
+      "block_id": "b000215",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "반응형 주간 보기와 90분 빈 시간",
+      "anchor": "반응형-주간-보기와-90분-빈-시간",
+      "start_line": 785
+    },
+    {
+      "block_id": "b000223",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "개인 일정과 작업 상세 계약",
+      "anchor": "개인-일정과-작업-상세-계약",
+      "start_line": 810
+    },
+    {
+      "block_id": "b000231",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "기기 인터넷 계정 목록 조회",
+      "anchor": "기기-인터넷-계정-목록-조회",
+      "start_line": 850
+    },
+    {
+      "block_id": "b000239",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "iCloud 서버 직접 연결",
+      "anchor": "icloud-서버-직접-연결",
+      "start_line": 869
+    },
+    {
+      "block_id": "b000245",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "서버 계정 전용 캘린더",
+      "anchor": "서버-계정-전용-캘린더",
+      "start_line": 888
+    },
+    {
+      "block_id": "b000251",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "개인 캘린더 복구 작업 계약 (진행 중)",
+      "anchor": "개인-캘린더-복구-작업-계약-진행-중",
+      "start_line": 902
+    },
+    {
+      "block_id": "b000257",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "연결 항목 개인화, ICS 및 연간 접근성 계약 (2026-11-30)",
+      "anchor": "연결-항목-개인화-ics-및-연간-접근성-계약-2026-11-30",
+      "start_line": 929
+    },
+    {
+      "block_id": "b000261",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "외부 계정 직접 동기화 재시도 계약 (2026-11-30)",
+      "anchor": "외부-계정-직접-동기화-재시도-계약-2026-11-30",
+      "start_line": 951
+    }
+  ],
+  "indexes": {
+    "directive_candidates": [
+      {
+        "block_id": "b000007",
+        "line": 10,
+        "text": "AccountManager를 통한 라이선스 검사나 iisacc 계정 로그인을 요구하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000009",
+        "line": 17,
+        "text": "인터넷 계정에 추가하고 명시적으로 선택한 시스템 캘린더 원본을 사용한다. iCloud와",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000013",
+        "line": 25,
+        "text": "Google 연결은 Daymark의 Google OAuth 설정이나 이전 토큰을 사용하지 않는다. macOS의",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000013",
+        "line": 27,
+        "text": "목록에서 직접 선택한다. 시스템 원본의 이름만으로 Google 계정을 추정하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000013",
+        "line": 28,
+        "text": "선택한 원본의 일정만 읽고 쓸 수 있으며, 읽기 전용 속성과 기존 일정 데이터를 보존한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000021",
+        "line": 61,
+        "text": "사이드바에 빈 Daymark 그룹을 표시하지 않는다. 쓰기 가능한 대상이 없을 때는",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000021",
+        "line": 63,
+        "text": "일정은 그대로 보존한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000025",
+        "line": 72,
+        "text": "초안은 변경하지 않는다. 설정은 로컬 작업 공간에 저장하고 재개할 때 복원한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000025",
+        "line": 73,
+        "text": "기본 작업 목록은 Daymark 캘린더 또는 명시적으로 선택한 서버 계정의 작업",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000027",
+        "line": 80,
+        "text": "Advanced의 표시 시간대 덮어쓰기는 사용자가 선택한 IANA 시간대를 저장하고",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000027",
+        "line": 82,
+        "text": "시간대로 돌아가며 이전 선택은 보존한다. 표시에 사용한 시간대는 원본 일정의",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000027",
+        "line": 83,
+        "text": "시각이나 시간대를 수정하지 않고 열린 초안의 해석도 변경하지 않는다. 저장할 수",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000031",
+        "line": 88,
+        "text": "날씨 설정, 캘린더 예보, 날씨 서비스 호출 및 기기의 현재 위치 조회는 제공하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000031",
+        "line": 92,
+        "text": "요청하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000035",
+        "line": 100,
+        "text": "이 선택은 원본 작업, 완료 상태와 알림을 변경하지 않는다. 기기 미리 알림 목록은",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000035",
+        "line": 101,
+        "text": "제품의 서버 계정 선택이나 작업 저장 대상으로 사용하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000039",
+        "line": 107,
+        "text": "보존한다. 기존 데이터에 색상이 없으면 기존 순서 기반 표시를 유지한다. 연결된",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000039",
+        "line": 108,
+        "text": "제공자의 읽기 전용 캘린더나 계정은 변경하지 않는다. 이미 열린 일정 작성·이동",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000039",
+        "line": 112,
+        "text": "수정·삭제나 미구현 알림 무시 설정은 제공하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000043",
+        "line": 118,
+        "text": "않으며, 연결이 끊긴 원본도 식별자를 보존하고 사용 불가로 표시한다. 생성과 편집은",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000043",
+        "line": 119,
+        "text": "저장하기 전까지 초안이고 취소나 저장 오류는 이전 세트와 현재 보기를 보존한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000043",
+        "line": 121,
+        "text": "원본은 변경하지 않는다. 세트가 비어 있으면 원본 삭제 없이 빈 상태를 표시한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000043",
+        "line": 125,
+        "text": "참고한다. 명시한 기본 대상이 끊긴 경우 다른 계정으로 대체하지 않는다. 전역과",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000043",
+        "line": 130,
+        "text": "시각은 보존해 다시 켤 수 있다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000045",
+        "line": 132,
+        "text": "시간 자동 전환은 선택한 요일과 시작·종료 시각을 표시 시간대의 벽시계로 해석한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000045",
+        "line": 138,
+        "text": "실행 중일 때 30초 주기로 평가하며 위치 기반 자동 전환은 아직 지원하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000049",
+        "line": 149,
+        "text": "삭제하지 않는다. 진단 전송과 자동 업데이트 기반이 없는 빌드에서는 관련 조작을",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000053",
+        "line": 167,
+        "text": "데이터, 알림 및 빈 시간 충돌 계산을 변경하지 않는다. 완료된 작업을 숨겨도 남은",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000053",
+        "line": 168,
+        "text": "작업의 개수는 보존한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000055",
+        "line": 171,
+        "text": "사용하지 않는다. 과거 거절 일정 표시 설정도 새 화면에서 제공하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000057",
+        "line": 174,
+        "text": "작업을 변경하지 않는다. 사용자는 선택한 일정 또는 작업을 숨기고, 숨긴 항목 표시를",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000057",
+        "line": 175,
+        "text": "켜서 다시 나타낸 뒤 숨김을 해제할 수 있다. 반복 일정은 선택한 발생 건만 숨기며,",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000059",
+        "line": 182,
+        "text": "일정 제목에서 자동 추정하지 않는다. 배지는 이 작업 공간의 원본 및 반복 발생 건",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000059",
+        "line": 184,
+        "text": "끄면 달력, 예정 목록과 일정 상세의 표식을 감추고 저장된 값은 보존하며, 다시 켜면 복원한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000061",
+        "line": 188,
+        "text": "장소 지도는 사용자가 명시적으로 표시를 켠 뒤, 선택한 일정의 장소를 운영체제",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000061",
+        "line": 192,
+        "text": "임시 메모리에만 두고, 선택이나 설정이 바뀐 뒤 도착한 이전 결과를 표시하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000061",
+        "line": 194,
+        "text": "있거나 위치가 없거나 일정 상세 패널이 닫혀 있으면 검색하지 않는다. 지원하지 않는 플랫폼과 검색",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000061",
+        "line": 195,
+        "text": "실패는 명시적으로 표시하고 다른 지도 서비스나 가짜 지도로 대체하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000063",
+        "line": 197,
+        "text": "추가 시간대를 켜면 선택한 하나의 IANA 시간대를 일간·주간 시간표 오른쪽에",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000063",
+        "line": 203,
+        "text": "수정하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000065",
+        "line": 206,
+        "text": "허용하지 않는다. 선택한 목록은 상세 표시를 꺼도 보존하고 기본값 복원 시 지운다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000065",
+        "line": 207,
+        "text": "상세 표시를 켜면 시간 지정 일정의 선택한 실제 발생 건에 대해 각 시간대의 시작·",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000065",
+        "line": 209,
+        "text": "자정 시각으로 변환하지 않는다. 이 표시는 원본 일정이나 열린 초안을 변경하지",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000067",
+        "line": 213,
+        "text": "월·일을 포함하는 화면상의 주를 첫째 주로 삼고, 선택한 주 시작 요일에 맞춰",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000067",
+        "line": 215,
+        "text": "날짜를 선택할 수 있다. 사용자 지정 날짜는 ISO 방식으로 다시 전환해도 보존하며,",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000069",
+        "line": 218,
+        "text": "고급 설정의 주말 요일은 월요일부터 일요일까지 임의의 조합으로 선택한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000069",
+        "line": 219,
+        "text": "기본값은 토요일과 일요일이다. 선택한 요일은 주간·일간 머리글과 월간·연간·",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000069",
+        "line": 221,
+        "text": "우선한다. 이 표시는 일정, 근무 시간, 알림 및 빈 시간 계산을 변경하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000071",
+        "line": 225,
+        "text": "별개이다. macOS Dock 아이콘에는 저장된 날짜 설정과 관계없이 날짜를 합성하지 않고",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000071",
+        "line": 227,
+        "text": "기존 설정값은 다른 플랫폼에서 복원할 수 있도록 보존한다. 메뉴 막대 또는 시스템",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000071",
+        "line": 229,
+        "text": "선택한 경우 날짜와 다가오는 시간 지정 일정을 표시한다. 표시 범위는 설정한 예정",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000071",
+        "line": 230,
+        "text": "목록 기간이며 진행 중인 일정이 먼저이고 없으면 가장 가까운 일정을 선택한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000071",
+        "line": 232,
+        "text": "확인된 회의 주소가 있는 항목을 같은 순서로 별도 선택한다. 로컬 일정에서 사용자가",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000071",
+        "line": 234,
+        "text": "사용하며 외부 일정의 일반 웹 주소나 EventKit의 미확인 주소를 회의로 추정하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000071",
+        "line": 239,
+        "text": "표시기를 해제한다. 사용자가 선택한 이벤트 제목은 OS 메뉴 막대나 트레이에 표시될",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000071",
+        "line": 245,
+        "text": "배지를 표시하지 않는다. 다른 플랫폼은 운영체제 호스트 기능을 확인해 미지원을",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000075",
+        "line": 259,
+        "text": "각 원본의 계정·캘린더를 표시하고 상세에서 원본을 선택한다. 편집은 선택한",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000075",
+        "line": 262,
+        "text": "바꾸지 않는다. 이 설정은 기본적으로 꺼져 있으며 기존 일정을 수정하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000087",
+        "line": 302,
+        "text": "선택한 회차에 적용한다. 캘린더 표시를 끄면 그 일정이 화면과 앱 안 알림에서",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000087",
+        "line": 303,
+        "text": "제외된다. 선택한 일정의 날짜와 시간, 캘린더, 장소, 메모, 우선순위, 태그,",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000089",
+        "line": 313,
+        "text": "도구 막대의 `+ New Task`는 선택한 날짜에 작업 작성 창을 바로 열고,",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000089",
+        "line": 316,
+        "text": "열려 있으면 새 초안을 시작하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000089",
+        "line": 317,
+        "text": "작성 대상은 표시 이름이 아닌 선택한 캘린더의 고유 식별자로 유지한다. 서로 다른",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000089",
+        "line": 318,
+        "text": "계정이나 로컬 캘린더의 이름이 같아도 선택한 대상이 바뀌지 않는다. 선택 항목에는",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000089",
+        "line": 320,
+        "text": "연결 계정의 새 이벤트는 선택한 캘린더에, 새 작업은 선택한 계정의 기본 작업",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000089",
+        "line": 326,
+        "text": "거부한다. 새 연결 일정에는 참석자를 추가하지 않는다. Outlook의",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000089",
+        "line": 327,
+        "text": "종일 작업은 미지원이다. GUI 로컬 항목은 기기에 보존한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000089",
+        "line": 336,
+        "text": "선택을 숨기고 사용자가 선택한 마지막 포함 날짜를 종료일로 표시한다. 저장과",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000089",
+        "line": 343,
+        "text": "존재하지 않거나 두 번 나타나는 로컬 시각은 거부한다. 반복 일정의 선택한 발생 건은",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000089",
+        "line": 344,
+        "text": "단일 건으로 분리해 수정하며 다른 발생 건은 보존한다. 반복은 iiCalendarIntegration을 사용해",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000089",
+        "line": 345,
+        "text": "선택한 날짜의 격자와 환경설정에서 지정한 예정 목록 기간에 전개한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000091",
+        "line": 353,
+        "text": "사용하기 전에는 이전 시간으로 저장하지 않는다. 저장 성공 후 실제 계정과 캘린더를",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000091",
+        "line": 354,
+        "text": "별도 확인 영역에 표시한다. 연결 작업은 선택한 계정의 실제 작업 목록을 표시한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000091",
+        "line": 355,
+        "text": "외부 쓰기의 확인 전이나 실패 시에는 성공 확인을 표시하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000097",
+        "line": 385,
+        "text": "시리즈를 삭제하되 분리된 일정을 보존한다. 범위를 지정하지 않은 반복 일정 삭제와",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000097",
+        "line": 387,
+        "text": "배타적이며 GUI의 마지막 포함 날짜와 혼동하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000097",
+        "line": 391,
+        "text": "시간표 열, 선택한 달의 42개 날짜, 각 주의 시작일과 주 번호 및 12개월 날짜 격자를 반환한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000097",
+        "line": 393,
+        "text": "부분적으로 갱신한다. 검증에 실패하면 설정과 투영을 변경하지 않는다. 표시 시간대가",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000097",
+        "line": 396,
+        "text": "이 설정은 GUI 작업 공간이나 다른 에이전트 세션을 변경하지 않는다. `structuredContent`는 도구 결과를 담는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000097",
+        "line": 407,
+        "text": "지도 검색을 시작하거나 GUI 작업 공간의 설정을 변경하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000097",
+        "line": 408,
+        "text": "표시기 필드도 독립 세션의 설정만 변경하며 실제 OS 아이콘이나 트레이를 조작하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000097",
+        "line": 411,
+        "text": "정수 범위와 조합은 GUI와 동일하게 검증한다. 묶인 일정의 `calendar.view`",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000097",
+        "line": 423,
+        "text": "`occurrenceStart`를 받아 선택한 항목의 표시 상태를 변경한다. 존재하지 않거나",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000097",
+        "line": 438,
+        "text": "`calendar_set.evaluate_time`에 RFC 3339 `instant`를 명시해야 시간 규칙을 평가한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000103",
+        "line": 460,
+        "text": "`build/Daymark.app`에는 개발용 애드혹 서명을 적용한다. 설치 후보는 선택한 배포",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000105",
+        "line": 471,
+        "text": "changes after active drafts and confirmations close. An external event can be edited only when its calendar is writable;",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000111",
+        "line": 487,
+        "text": "Desktop builds require the `iiSocietyHelperNative` 0.12 package and a compatible",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000115",
+        "line": 496,
+        "text": "항목으로 취급하지 않는다. 새 이벤트는 쓰기 응답을 이용해 로드된 구간에 즉시",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000115",
+        "line": 497,
+        "text": "반영하며 다시 조회하지 않는다. 작업 목록은 Google의 기본 식별자를 바로 사용하고,",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000121",
+        "line": 508,
+        "text": "작업 공간의 계정은 독립 세션으로 보존하고, 새 연결은 별도 세션에서 검증한",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000121",
+        "line": 511,
+        "text": "`externalSession`의 서버 제공자 연결 메서드에 전달한다. Google의 제품 연결은 사용자가 명시적으로 선택한 macOS 시스템 원본만 사용한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000127",
+        "line": 533,
+        "text": "전환하지 않는다. 등록된 Daymark 클라이언트 ID가 없으면 선택지는 유지하고 연결 시",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000127",
+        "line": 535,
+        "text": "다시 빌드하거나 앱을 재시작하지 않고 다음 연결 시도에서 다시 읽는다. 환경 변수는",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000133",
+        "line": 554,
+        "text": "이 파일에는 사용자 액세스 토큰이나 리프레시 토큰을 저장하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000133",
+        "line": 560,
+        "text": "인증과 캘린더 조회가 확인되기 전까지 성공하거나 검증된 것으로 표시하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000137",
+        "line": 573,
+        "text": "공급자 등록을 사용하지 않는다. macOS에서 검증하며 Windows 실기기 검증은 별도이다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000141",
+        "line": 579,
+        "text": "요구하지 않는다. 인증 코드와 PKCE는 시스템 브라우저에서 처리한다. 리프레시",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000141",
+        "line": 582,
+        "text": "권한 거부, 인증 만료, 저장소 오류와 네트워크 오류는 성공으로 표시하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000149",
+        "line": 593,
+        "text": "로컬 캘린더와 일정·작업은 앱을 닫은 뒤에도 같은 기기 사용자에게 보존한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000149",
+        "line": 594,
+        "text": "원격 계정 데이터와 자격 증명을 로컬 캘린더 데이터로 복제하지 않는다. 저장소를",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000149",
+        "line": 595,
+        "text": "열거나 기록할 수 없으면 메모리 임시 저장으로 성공을 가장하지 않는다. 로그아웃은",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000149",
+        "line": 606,
+        "text": "저장 실패 시 기존 연결을 보존하고 로그아웃은 남은 모든 조각을 삭제한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000163",
+        "line": 637,
+        "text": "발생하지 않는다. 사용자가 명시적으로 Preference의 Accounts를 열어 계정을",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000165",
+        "line": 642,
+        "text": "복원은 로컬 데이터나 편집을 교체하지 않는다. 사용자가 새 연결을 시작하거나",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000165",
+        "line": 643,
+        "text": "로그아웃해 폐기한 늦은 복원 결과는 적용하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000171",
+        "line": 654,
+        "text": "링크를 열어도 캘린더 권한을 요청하거나 계정·작업 공간 상태를 변경하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000173",
+        "line": 660,
+        "text": "작업 공간과 캘린더, 일정, 작성 중인 Daymark 일정 및 현재 달력 선택은 보존한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000179",
+        "line": 671,
+        "text": "종일 일정의 화면 종료일은 사용자가 선택한 마지막 날짜를 포함한다. 같은 시작일과",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000179",
+        "line": 674,
+        "text": "반복 발생 건 편집과 윤년·월말에도 선택한 실제 날짜 범위를 보존한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000181",
+        "line": 677,
+        "text": "시작·종료 시간만 수정한다. 반복 시리즈는 선택한 발생 건 하나만 변경하며 다른",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000181",
+        "line": 678,
+        "text": "발생 건과 참석자·알림 등 수정하지 않은 속성을 보존한다. 읽기 전용 캘린더에는",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000181",
+        "line": 679,
+        "text": "읽기 전용 표시를 하고 해당 일정의 편집과 이동을 허용하지 않는다. 주간 시간 격자와 종일 영역의",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000181",
+        "line": 681,
+        "text": "15분 단위로 이동하며 종일 일정은 종료일의 배타성을 보존한다. 날짜 경계와 존재하지",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000183",
+        "line": 687,
+        "text": "시각, 지원하지 않는 항목은 놓을 수 없는 상태와 이유를 표시하며 저장하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000185",
+        "line": 691,
+        "text": "로컬 반복 일정은 놓은 뒤 저장 전에 선택한 발생 건만 바뀐다는 확인 창을 연다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000185",
+        "line": 694,
+        "text": "쓰기 요청을 보내지 않는다. 확인 후에도 제공자의 응답이 성공해야만 원격 변경을",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000193",
+        "line": 710,
+        "text": "삭제를 선택한 뒤 확인해야 한다. 취소는 아무 데이터도 바꾸지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000193",
+        "line": 713,
+        "text": "일정은 명시적으로 선택한 한 회차만 제외하고 다른 회차와 분리된 일정을 보존한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000193",
+        "line": 716,
+        "text": "원본 관계는 확인할 수 없으므로 보존하며 이를 확인 전에 분명히 설명한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000193",
+        "line": 720,
+        "text": "연결 일정은 별도 확인 후 선택한 한 회차만 삭제한다. 제공자는 참석자에게 취소를",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000197",
+        "line": 726,
+        "text": "반복 작업의 체크박스와 상세 메뉴에서 완료 상태를 바꾸면 사용자가 선택한 회차만",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000197",
+        "line": 727,
+        "text": "별도 로컬 작업으로 보존하고 원본 시리즈에서 그 회차를 제외한다. 다른 회차의 완료",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000197",
+        "line": 729,
+        "text": "회차는 먼저 숨김을 해제해야 하며, 원본이 바뀌었거나 저장에 실패하면 아무 회차도",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000203",
+        "line": 743,
+        "text": "보존하며 반복 변경은 시리즈에 적용됨을 안내한다. 완료·되돌리기와",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000203",
+        "line": 745,
+        "text": "선택한 계정·목록의 스냅샷과 제공자 버전을 확인한다. 응답이 불명확하면 이전 화면과",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000203",
+        "line": 748,
+        "text": "없는 작업의 변경은 안전한 범위를 확인할 수 없어 허용하지 않는다. Google Tasks는",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000203",
+        "line": 750,
+        "text": "Microsoft 작업의 메모가 HTML 등 일반 텍스트로 보존할 수 없는 형식이면 원본을",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000205",
+        "line": 753,
+        "text": "기존 기기 미리 알림 원본 연결 및 복원 기능은 제품 계정 연결에서 제공하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000207",
+        "line": 763,
+        "text": "다른 플랫폼의 시스템 예약은 아직 지원하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000209",
+        "line": 765,
+        "text": "Daymark는 새 일정에 참석자를 추가하거나 초대를 전송하지 않는다. 기존 원본의",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000209",
+        "line": 766,
+        "text": "참석자 정보는 보존한다. 이미 공유된 연결 일정을 삭제하면 제공자 정책에 따라",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000213",
+        "line": 775,
+        "text": "표시한다. Accounts 페이지만 열 때는 인증이나 임시 계정 선택을 시작하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000213",
+        "line": 779,
+        "text": "연결을 막는 경우에는 인증을 시작하지 않고 이유를 표시한다. Daymark 자체 저장소는",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000213",
+        "line": 780,
+        "text": "계정 목록에 표시하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000213",
+        "line": 782,
+        "text": "표시하지 않고 기존 작업 공간과 이미 연결된 계정을 보존한다. 다시 열 때 기존 Daymark",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000217",
+        "line": 791,
+        "text": "선택하면 타임라인을 보존하면서 상세 열을 연다. 격자에서 제목이 잘리더라도 상세",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000219",
+        "line": 794,
+        "text": "`Find 90 min`은 선택한 주의 현재 시각 이후 90분 후보를 15분 눈금에 표시한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000219",
+        "line": 800,
+        "text": "시간대 전환 구간은 제안하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000225",
+        "line": 813,
+        "text": "초대를 보내지 않으며 가용 시간을 공유하는 기능도 제공하지 않는다. 과거에 저장된",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000227",
+        "line": 824,
+        "text": "보존한다. 마감이 예정 표시 범위 안에 있으면 작업의 예정 시간이 이미 지났더라도",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000227",
+        "line": 827,
+        "text": "세부 반복 규칙과 데이터는 보존한다. 잘못된 숫자, 범위, 링크와 태그는 저장 전에",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000227",
+        "line": 828,
+        "text": "오류를 표시하며 기존 항목을 변경하지 않는다. 연결 일정·작업은 별도의 Daymark",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000227",
+        "line": 831,
+        "text": "변경하지 않는다. 연결 항목을 처음 만드는 양식의 개인화 값과 연결 시리즈의 상세",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000227",
+        "line": 832,
+        "text": "반복 편집은 아직 지원하지 않는다. 단일 반복 발생 건의 편집은 기존처럼",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000227",
+        "line": 833,
+        "text": "제목과 일정만 바꾸며, 시리즈의 세부 속성을 함께 변경하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000227",
+        "line": 836,
+        "text": "반복 확장은 SDK의 스캔 제한을 넘으면 실패하며 과거 회차를 조용히 생략하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000227",
+        "line": 839,
+        "text": "표시한다. 이미 분리한 완료 회차는 독립 항목으로 보존한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000227",
+        "line": 840,
+        "text": "기존 알림이 여러 개일 때 일반 정보만 편집하면 알림 전체를 보존한다. 알림 선택을",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000227",
+        "line": 841,
+        "text": "바꾸면 모든 기존 알림을 선택한 단일 알림으로 대체함을 안내한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000229",
+        "line": 848,
+        "text": "연결 서비스에 요청하는 새 일정에는 참석자와 초대 요청을 포함하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000233",
+        "line": 855,
+        "text": "않고 저장하거나 외부에 전송하지 않는다. 조회는 캘린더 권한이나 로컬 작업 공간을",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000233",
+        "line": 856,
+        "text": "요구하지 않으며, 캘린더 원본 선택·일정 읽기·계정 연결을 수행하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000235",
+        "line": 859,
+        "text": "인터넷 계정과 일치하거나 전체 계정을 포함하는지 확인하는 신호를 제공하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000235",
+        "line": 863,
+        "text": "이유로 인터넷 계정과 자동 연결하거나 일치한다고 추정하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000237",
+        "line": 866,
+        "text": "호출 전에는 운영체제 계정 저장소에 접근하지 않는다. 테스트는 모의 저장소와 주입된",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000237",
+        "line": 867,
+        "text": "조회 함수를 사용하며 실제 기기의 계정이나 인증 정보를 사용하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000241",
+        "line": 872,
+        "text": "Internet Accounts 설정에 의존하지 않는다. 기본 Apple 계정 암호를 요구하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000241",
+        "line": 874,
+        "text": "노출하지 않는다. 취소·로그아웃 이후 늦은 인증 결과를 폐기하고, 명시적 로그아웃은",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000241",
+        "line": 877,
+        "text": "Windows를 지원하며, 보안 저장소가 없는 환경은 연결을 성공으로 표시하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000243",
+        "line": 880,
+        "text": "증명을 전달하지 않는다. CalDAV principal, calendar-home-set과 캘린더 목록을 발견하고",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000243",
+        "line": 883,
+        "text": "처리하지 않는다. 사용자가 지원되지 않는 편집이나 할 일 작업을 요청할 경우 오류를",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000243",
+        "line": 884,
+        "text": "알리고 원격 데이터를 변경하지 않는다. 직접 연결된 캘린더는 현재 읽기 전용이고",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000247",
+        "line": 890,
+        "text": "외부 캘린더 계정은 iCloud와 Outlook에 직접 연결하거나 Google의 경우 사용자가 선택한",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000247",
+        "line": 893,
+        "text": "연결된 계정으로 가장하지 않는다. 과거 Daymark 저장 데이터는 삭제하거나 임의의 서버",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000249",
+        "line": 899,
+        "text": "연결되지 않은 계정은 성공한 연결로 가장하지 않는다. iCloud 서버 연결의 기존 읽기",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000255",
+        "line": 908,
+        "text": "기존 날짜와 화면 선택을 유지하고 연간 날짜·월 이동이 동작해야 한다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000255",
+        "line": 910,
+        "text": "캘린더를 자동 생성하지 않는다. 사용자가 로컬 캘린더를 직접 만들거나",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000255",
+        "line": 911,
+        "text": "계정을 연결한 뒤 작성할 수 있으며 기존 데이터와 초안은 보존한다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000255",
+        "line": 916,
+        "text": "제공하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000255",
+        "line": 922,
+        "text": "거부한다. 원격 계정 자격 증명이나 서버의 원본 데이터는 백업에 포함하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000255",
+        "line": 924,
+        "text": "읽을 수 있어야 하며 장식 요소는 접근성 탐색을 방해하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000255",
+        "line": 926,
+        "text": "완료·삭제·재실행 보존, 보기 전환 및 데이터 이동을 검증한다. 외부 인증과 실제",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000255",
+        "line": 927,
+        "text": "외부 동기화는 이 작업의 완료 판정에 포함하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000259",
+        "line": 934,
+        "text": "로컬 저장의 성공·실패는 별도로 확인하고 불확실한 결과를 성공으로 표시하지 않는다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000259",
+        "line": 939,
+        "text": "RDATE, 표시 알림은 보존한다. 임의 VTIMEZONE 규칙, 날짜만 있는 작업 마감,",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000259",
+        "line": 949,
+        "text": "접근성 클라이언트에서 트리 탐색과 날짜 동작을 검증한다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000263",
+        "line": 953,
+        "text": "외부 계정의 일정 조회는 사용자 기기에서 수행한다. Google은 선택한 macOS 시스템",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000263",
+        "line": 954,
+        "text": "캘린더를 사용하며 iCloud와 Outlook은 각 제공자에 직접 연결한다. 조회가 실패하면 마지막으로 확인한 스냅샷과 오류 표시를 보존하고",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      }
+    ],
+    "commands": [],
+    "links": [
+      {
+        "block_id": "b000019",
+        "label": "주간",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Calendar?node-id=24-1239",
+        "kind": "external",
+        "line": 42
+      },
+      {
+        "block_id": "b000019",
+        "label": "일간",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Calendar?node-id=24-1723",
+        "kind": "external",
+        "line": 43
+      },
+      {
+        "block_id": "b000019",
+        "label": "월간",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Calendar?node-id=24-2077",
+        "kind": "external",
+        "line": 44
+      },
+      {
+        "block_id": "b000019",
+        "label": "연간",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Calendar?node-id=24-2512",
+        "kind": "external",
+        "line": 45
+      },
+      {
+        "block_id": "b000019",
+        "label": "빠른 추가",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Calendar?node-id=24-4119",
+        "kind": "external",
+        "line": 46
+      },
+      {
+        "block_id": "b000043",
+        "label": "Fantastical의 캘린더 세트 동작",
+        "target": "https://flexibits.com/fantastical/help/calendar-sets",
+        "kind": "external",
+        "line": 124
+      },
+      {
+        "block_id": "b000079",
+        "label": "일반 보기 설정",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=155-2758",
+        "kind": "external",
+        "line": 269
+      },
+      {
+        "block_id": "b000079",
+        "label": "일정·작업 표시 설정",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=156-3464",
+        "kind": "external",
+        "line": 270
+      },
+      {
+        "block_id": "b000143",
+        "label": "연결된 작업 영역",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=260-2454",
+        "kind": "external",
+        "line": 584
+      },
+      {
+        "block_id": "b000153",
+        "label": "Accounts 사이드바와 상단 도구 막대",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=51-1198",
+        "kind": "external",
+        "line": 610
+      },
+      {
+        "block_id": "b000153",
+        "label": "Preference 창",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=119-1671",
+        "kind": "external",
+        "line": 612
+      },
+      {
+        "block_id": "b000157",
+        "label": "macOS 창 제어 배치",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=123-1558",
+        "kind": "external",
+        "line": 621
+      },
+      {
+        "block_id": "b000159",
+        "label": "Windows·Linux 창 제어 배치",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=124-1775",
+        "kind": "external",
+        "line": 627
+      },
+      {
+        "block_id": "b000189",
+        "label": "반복 일정의 인접 발생 건 날짜를 가로지르는 이동을 거부",
+        "target": "https://learn.microsoft.com/en-us/graph/api/event-update?view=graph-rest-1.0",
+        "kind": "external",
+        "line": 701
+      },
+      {
+        "block_id": "b000193",
+        "label": "일정",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=244-2387",
+        "kind": "external",
+        "line": 706
+      },
+      {
+        "block_id": "b000193",
+        "label": "작업",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=244-2398",
+        "kind": "external",
+        "line": 707
+      },
+      {
+        "block_id": "b000193",
+        "label": "반복 일정의 한 회차",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=244-2409",
+        "kind": "external",
+        "line": 708
+      },
+      {
+        "block_id": "b000193",
+        "label": "상세 메뉴",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=245-2693",
+        "kind": "external",
+        "line": 709
+      },
+      {
+        "block_id": "b000193",
+        "label": "시리즈 삭제 확인",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=246-2427",
+        "kind": "external",
+        "line": 714
+      },
+      {
+        "block_id": "b000193",
+        "label": "반복 작업의 한 회차",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=248-2430",
+        "kind": "external",
+        "line": 717
+      },
+      {
+        "block_id": "b000193",
+        "label": "작업 시리즈",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=248-2444",
+        "kind": "external",
+        "line": 718
+      },
+      {
+        "block_id": "b000203",
+        "label": "연결 작업 편집",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=259-7317",
+        "kind": "external",
+        "line": 741
+      },
+      {
+        "block_id": "b000203",
+        "label": "삭제",
+        "target": "https://www.figma.com/design/lXtk9oAQWP7hW4CSEw8Gv0/Daymark?node-id=259-7324",
+        "kind": "external",
+        "line": 744
+      }
+    ],
+    "tables": []
+  },
+  "provenance": {
+    "generator": "codex-document-projection",
+    "version": "1.0.0",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "google": { "client_id": "fixture-google", "client_secret": "fixture-secret" },
+  "microsoft": { "client_id": "fixture-microsoft" }
+}

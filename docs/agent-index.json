@@ -1,0 +1,55 @@
+{
+  "format": "iisacc.agent-document-index",
+  "schema_version": 1,
+  "project": {
+    "id": "urn:iisacc:project:Product%2F.Deprecated%2FDaymark",
+    "name": "Daymark",
+    "root": "Product/.Deprecated/Daymark",
+    "kind": "product"
+  },
+  "documentation_root": "docs",
+  "agent_schema": "docs/agent-document.schema.json",
+  "layout": {
+    "human_entry": "README.md",
+    "agent_entry": "AGENT.md",
+    "human_format": "markdown",
+    "agent_format": "structured_json",
+    "source_authority": "markdown"
+  },
+  "provenance": {
+    "generator": "codex-document-projection",
+    "version": "1.0.0",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  },
+  "documents": [
+    {
+      "document_id": "urn:iisacc:document:7dcf0666c9212c1b52faeffe5531b548e76a17a9f51a174471ab9c39bbdfd149",
+      "source": "AGENT.md",
+      "agent_json": "docs/Entrypoints/AGENT.agent.json",
+      "source_sha256": "0d9b52b860f030fed7e68850115b264de79db24bfa6720227a0d321791454faf",
+      "role": "instructions"
+    },
+    {
+      "document_id": "urn:iisacc:document:843a2bf7c79e755c1604a0179ecd4d5f3e03b9c45901cbce31a2013b57a08bc3",
+      "source": "README.md",
+      "agent_json": "docs/Entrypoints/README.agent.json",
+      "source_sha256": "12c57346960ae4c453d6abc7a9f3b727a95c35c5f0ab435041bbfa946a09bc50",
+      "role": "overview"
+    },
+    {
+      "document_id": "urn:iisacc:document:b3ef7543690e08bdd6360e8d230bc6869998196bf723c787e9ba8cd9539d4ba5",
+      "source": "docs/Specification.md",
+      "agent_json": "docs/Specification.agent.json",
+      "source_sha256": "adf6aa5ed50f76fadd11a078e106a7f2fa07f1506a1cccba20f16cacdca49599",
+      "role": "guide"
+    },
+    {
+      "document_id": "urn:iisacc:document:51cd8851d3df165cccdb2ae2ec156d0d557a12f6f5ce3934ffb707a2b1aed963",
+      "source": "docs/Validation.md",
+      "agent_json": "docs/Validation.agent.json",
+      "source_sha256": "a3256975a50b61668577179132997ddcab6ef84937d52b5937f362a0ebb0d607",
+      "role": "guide"
+    }
+  ]
+}

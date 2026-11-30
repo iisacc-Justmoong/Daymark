@@ -1,0 +1,1228 @@
+import vm LoginViewModel
+
+// Reusable native primitives for the calendar grids and their stored color categories.
+let CalendarDot(ink: Color, diameter: Metric = 6): View = Image(width: diameter, height: diameter, allowEmpty: true, circular: true, backgroundColor: ink)
+
+let CalendarDateNumber(widgetId: String, label: String, date: String, currentMonth: Bool, today: Bool,
+                       selected: Bool, weekend: Bool = false, compact: Bool = false, width: Metric = 26, height: Metric = 22,
+                       choose: () -> Void): View = LabelButton(id: widgetId, text: label, accessibilityName: date, width: width, height: height,
+                horizontalPadding: Metric.space0, cornerRadius: compact ? Metric.radius6 : Metric.radius8,
+                fontSize: compact ? Metric.textCaption : Metric.textBody,
+                lineHeight: compact ? Metric.textCaptionLineHeight : Metric.textBodyLineHeight,
+                motionEnabled: false, normalColor: today && !compact ? Color.red :
+                    (selected || today ? Color.red.subtle : (weekend && currentMonth ? Color.subSurface : Color.transparent)),
+                textColor: today && !compact ? Color.text.titleHeader :
+                    (selected || today ? Color.red.text : (currentMonth ? Color.text.body : Color.text.caption)),
+                onClick: choose)
+
+let CalendarWeekday(label: String, width: Metric, weekend: Bool = false, height: Metric = 24): View = HStack(width: width, height: height, alignment: .center, spacing: Metric.space0) {
+    Spacer()
+    Label(id: "calendar-weekday-label", text: label, style: .caption, color: weekend ? Color.text.body : Color.text.caption, selectable: false)
+    Spacer()
+}
+
+let CalendarWeekdays(width: Metric, cellWidth: Metric, height: Metric = 24, abbreviated: Bool = true): View = HStack(width: width, height: height, spacing: Metric.space0, alignment: .top) {
+        for (day in vm.weekdays, key: day.id, id: "weekday-labels", horizontal: true) {
+            CalendarWeekday(label: abbreviated ? day.shortLabel : day.longLabel, width: cellWidth, weekend: day.weekend, height: height)
+        }
+    }
+
+let CalendarTint(width: Metric, height: Metric, shown: Bool): View = VStack(width: width, height: height, backgroundColor: Color.red, opacity: 0.04, visible: shown) {}
+
+// Item text scales only through LVUI typography tokens; these two roles keep
+// the same choice consistent across the agenda, chips and timeline.
+let CalendarItemTitle(widgetId: String, value: String, ink: Color): View = Label(id: widgetId, text: value, style: .body,
+    fontSize: vm.eventTextSize == 0 ? Metric.textDescription : (vm.eventTextSize == 2 ? Metric.textHeader : Metric.textBody),
+    lineHeight: vm.eventTextSize == 0 ? Metric.textDescriptionLineHeight : (vm.eventTextSize == 2 ? Metric.textHeaderLineHeight : Metric.textBodyLineHeight),
+    color: ink, elideRight: true, selectable: false)
+
+let CalendarItemDetail(widgetId: String, value: String, ink: Color, shown: Bool = true): View = Label(id: widgetId, text: value, style: .caption,
+    fontSize: vm.eventTextSize == 0 ? Metric.textCaption : (vm.eventTextSize == 2 ? Metric.textBody : Metric.textDescription),
+    lineHeight: vm.eventTextSize == 0 ? Metric.textCaptionLineHeight : (vm.eventTextSize == 2 ? Metric.textBodyLineHeight : Metric.textDescriptionLineHeight),
+    color: ink, visible: shown, elideRight: true, selectable: false)
+
+let CalendarEventChip(widgetId: String, title: String, width: Metric, height: Metric,
+                      colorIndex: Int, dimmed: Bool = false, choose: () -> Void): View = AbstractButton(id: widgetId, accessibilityName: title, width: width, height: height,
+                   horizontalPadding: Metric.space0, cornerRadius: Metric.radius6, motionEnabled: false,
+                   normalColor: dimmed ? Color.subSurface : vm.categorySurface(colorIndex), onClick: choose) {
+        VStack(padding: Metric.space4, alignment: .leading) {
+            CalendarItemDetail(widgetId: "calendar-chip-title", value: title,
+                               ink: dimmed ? Color.text.caption : vm.categoryInk(colorIndex))
+        }
+    }
+
+let CalendarDetail(label: String, value: String): View = VStack(spacing: Metric.space6, alignment: .stretch) {
+        Label(text: label, style: .caption, selectable: false)
+        Label(text: value, style: .body)
+    }
+
+let CalendarOption(label: String, value: String): View = HStack(width: 256, height: 18, spacing: Metric.space8, alignment: .top) {
+        VStack(width: 76, alignment: .leading) { Label(text: label, style: .caption, selectable: false) }
+        Label(text: value, style: .body, selectable: false)
+    }
+
+let QuickPreviewChip(value: String, width: Metric): View = ZStack(width: width, height: 22, alignment: .center) {
+        Image(width: width, height: 22, allowEmpty: true, cornerRadius: Metric.radius8, backgroundColor: Color.red.subtle)
+        Label(text: value, style: .body, color: Color.red.text, elideRight: true, selectable: false)
+    }
+
+let CalendarAccounts(): View = VStack(id: "account-sidebar", visible: vm.showAccountsPanel, width: 204, padding: Metric.space12,
+       spacing: Metric.space8, alignment: .leading) {
+    HStack(width: 180, height: 22, spacing: Metric.space8) {
+        Label(id: "accounts-heading", text: "Accounts", style: .description, selectable: false)
+        Spacer()
+        LabelButton(id: "add-calendar-account", text: "+", width: 22, height: 22,
+                    horizontalPadding: Metric.space0, tone: .borderless,
+                    accessibilityName: "Add calendar account", onClick: vm.openAccountConnection)
+    }
+    ScrollView(id: "calendar-sidebar-scroll", width: 180, flex: 1, showIndicator: false) {
+        VStack(spacing: Metric.space8, alignment: .leading) {
+            for (item in vm.sidebarRows, key: item.id, id: "calendar-list", spacing: Metric.space8) {
+                if (item.account) {
+                    Label(id: "calendar-account", text: item.name, style: .description, elideRight: true, selectable: false)
+                } else {
+                    HStack(width: 180, height: 22, leftPadding: Metric.space12, spacing: Metric.space8) {
+                        CheckBox(id: "calendar-check", text: "", boxSize: 17, framePadding: 0,
+                                 checked: item.visible, accessibilityName: item.name, motionEnabled: false,
+                                 onToggled: callback(vm.visibilityAction(item.calendarId)))
+                        CalendarDot(ink: vm.categoryColor(item.color))
+                        Label(text: item.displayName, style: .body, flex: 1, elideRight: true, selectable: false)
+                        if (item.readOnly) {
+                            Label(id: "calendar-read-only", text: "Read-only", style: .caption, selectable: false)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Native macOS controls lead; client controls trail on Windows and Linux.
+let WindowControls(): View = HStack(id: "window-controls", height: 36, leftPadding: Metric.space12,
+       rightPadding: Metric.space12, spacing: Metric.space0) {
+    if (vm.clientWindowControls) {
+        IconButton(id: "window-preferences-client", iconName: "generalsettings", iconSize: 18, width: 22, height: 22,
+                   accessibilityName: "Preferences", onClick: vm.openPreferences)
+    }
+    if (vm.nativeWindowControls) {
+        HStack(id: "native-window-controls-area", width: 80, height: 22) {}
+    }
+    EventListener(id: "window-drag", width: 0, height: 36, flex: 1, onInput: vm.windowDragInput)
+    if (vm.clientWindowControls) {
+        HStack(id: "client-window-controls", height: 22, spacing: Metric.space4) {
+            IconButton(id: "window-minimize", iconName: "minus", iconSize: 18, width: 22, height: 22,
+                       accessibilityName: "Minimize window", onClick: vm.minimizeWindow)
+            IconButton(id: "window-maximize", iconName: "expand", iconSize: 18, width: 22, height: 22,
+                       accessibilityName: "Maximize or restore window", onClick: vm.toggleMaximizeWindow)
+            IconButton(id: "window-close", iconName: "generalclose", iconSize: 18, width: 22, height: 22,
+                       accessibilityName: "Close window", onClick: vm.closeWindow)
+        }
+    } else {
+        IconButton(id: "window-preferences", iconName: "generalsettings", iconSize: 18, width: 22, height: 22,
+                   accessibilityName: "Preferences", onClick: vm.openPreferences)
+    }
+}
+
+let CalendarToolbar(): View = HStack(id: "calendar-toolbar", height: 64, leftPadding: Metric.space16,
+       rightPadding: Metric.space16, spacing: Metric.space12) {
+    LabelButton(id: "toggle-accounts", text: "Calendars", tone: .borderless,
+                checkable: true, checked: vm.showAccountsPanel, onClick: vm.toggleAccountsPanel)
+    LabelButton(id: "toggle-agenda", text: "Agenda", tone: .borderless,
+                checkable: true, checked: vm.showAgendaPanel, onClick: vm.toggleAgendaPanel)
+    LabelButton(id: "toggle-inspector", text: "Details", tone: .borderless,
+                checkable: true, checked: vm.showInspectorPanel, onClick: vm.toggleInspectorPanel)
+    if (vm.showWeek) {
+        LabelButton(id: "find-free-time", text: vm.findingFreeTime ? "Hide free time" : "Find 90 min",
+                    tone: .borderless, checkable: true, checked: vm.findingFreeTime, onClick: vm.toggleFreeTime)
+    }
+    Spacer()
+    ZStack(id: "mode-segment-frame", width: 193, height: 22, alignment: .leading) {
+        Image(width: 193, height: 22, cornerRadius: Metric.radius8, allowEmpty: true, backgroundColor: Color.subSurface)
+        LabelSegmentedControl(id: "calendar-modes", borderWidth: 0, spacing: Metric.space2,
+                              horizontalPadding: Metric.space0, verticalPadding: Metric.space0) {
+            LabelButton(id: "mode-day", text: "Day", checkable: true, checked: vm.showDay,
+                        selectionStyle: .segmented, selectedColor: Color.red.subtle, onClick: vm.dayMode)
+            LabelButton(id: "mode-week", text: "Week", checkable: true, checked: vm.showWeek,
+                        selectionStyle: .segmented, selectedColor: Color.red.subtle, onClick: vm.weekMode)
+            LabelButton(id: "mode-month", text: "Month", checkable: true, checked: vm.showMonth,
+                        selectionStyle: .segmented, selectedColor: Color.red.subtle, onClick: vm.monthMode)
+            LabelButton(id: "mode-year", text: "Year", checkable: true, checked: vm.showYear,
+                        selectionStyle: .segmented, selectedColor: Color.red.subtle, onClick: vm.yearMode)
+        }
+    }
+    PushButton(id: "open-event", text: "+ New event", tone: .primary, width: 100, onClick: vm.openEventModal)
+    PushButton(id: "open-task", text: "+ New Task", tone: .primary, width: 100, onClick: vm.openTaskModal)
+}
+
+let CalendarAgenda(): View = VStack(id: "mini-and-agenda", visible: vm.showAgendaPanel, width: 248, height: vm.columnHeight,
+       padding: Metric.space16, spacing: Metric.space8, alignment: .leading) {
+    VStack(id: "mini-month", width: 216, height: 232, spacing: Metric.space4, alignment: .leading) {
+        HStack(width: 216, height: 24, spacing: Metric.space4) {
+            Label(text: vm.monthHeading, style: .header, selectable: false)
+            Spacer()
+            IconButton(iconName: "generalchevronLeft", iconSize: 18, width: 22, horizontalPadding: 0,
+                       accessibilityName: "Previous month", onClick: vm.previousMonth)
+            IconButton(iconName: "generalchevronRight", iconSize: 18, width: 22, horizontalPadding: 0,
+                       accessibilityName: "Next month", onClick: vm.nextMonth)
+        }
+        CalendarWeekdays(width: 216, cellWidth: 216 / 7)
+        // Divide the available date area equally so all six weeks fit without scrolling.
+        for (day in vm.monthDays, key: day.id, id: "mini-days", itemWidth: 216 / 7,
+             itemHeight: 176 / 6, columns: 7, width: 216, height: 176, spacing: Metric.space0) {
+            VStack(width: 216 / 7, height: 176 / 6, alignment: .center) {
+                CalendarDateNumber(widgetId: "mini-date", label: day.label, date: day.id,
+                                   currentMonth: day.inPeriod, today: day.today, selected: day.selected, weekend: day.weekend,
+                                   choose: callback(vm.dateAction(day.id)))
+            }
+        }
+    }
+    SearchField(id: "calendar-search", text: vm.calendarSearch, placeholder: "Search events and tasks", width: 216,
+                clearButtonVisible: true, accessibilityName: "Search events and tasks", onEdited: vm.calendarSearchEdited)
+    HStack(width: 216, height: 22, spacing: Metric.space0) {
+        Label(text: vm.calendarSearchActive ? "Search results" : "Upcoming", style: .header, selectable: false)
+        Spacer()
+        if (!vm.calendarSearchActive) {
+            LabelButton(id: "tasks-jump", text: vm.tasksSummary, tone: .borderless, enabled: vm.hasTasks, onClick: vm.showTasks)
+        }
+    }
+    if (vm.calendarSearchActive) {
+      ScrollView(id: "calendar-search-scroll", width: 216, height: vm.columnHeight - 332, showIndicator: true) {
+        VStack(width: 216, spacing: Metric.space8, alignment: .leading) {
+          Label(id: "calendar-search-message", text: vm.calendarSearchMessage, style: .caption, selectable: false)
+          for (item in vm.calendarSearchResults, key: item.id, id: "calendar-search-results", spacing: Metric.space8) {
+            AbstractButton(id: "calendar-search-result", width: 216, height: 44, cornerRadius: Metric.radius6,
+                           horizontalPadding: Metric.space0, accessibilityName: item.title, motionEnabled: false,
+                           onClick: callback(vm.calendarSearchResultAction(item.id))) {
+              VStack(width: 208, padding: Metric.space4, spacing: Metric.space4, alignment: .leading) {
+                CalendarItemTitle(widgetId: "calendar-search-title", value: item.title, ink: Color.text.body)
+                CalendarItemDetail(widgetId: "calendar-search-detail", value: item.detail, ink: Color.text.caption)
+              }
+            }
+          }
+        }
+      }
+    } else {
+    ScrollView(id: "agenda-scroll", width: 216, height: vm.columnHeight - 332, showIndicator: false) {
+        VStack(spacing: Metric.space8, alignment: .leading) {
+            for (group in vm.agendaGroups, key: group.id, id: "agenda-groups", spacing: Metric.space8) {
+                VStack(width: 216, spacing: Metric.space8, alignment: .leading) {
+                    Label(text: group.title, style: .caption, selectable: false)
+                    for (item in group.items, key: item.key, id: "agenda-items", spacing: Metric.space8) {
+                        AbstractButton(id: "agenda-event", width: 216, height: 44,
+                                       normalColor: item.selected ? vm.categorySurface(item.color) : Color.transparent,
+                                       cornerRadius: Metric.radius6, horizontalPadding: Metric.space0,
+                                       accessibilityName: item.displayTitle, motionEnabled: false,
+                                       onClick: callback(vm.eventAction(item.id, item.occurrenceStart))) {
+                            HStack(width: 216, padding: Metric.space4, spacing: Metric.space8) {
+                                CalendarDot(ink: vm.categoryColor(item.color))
+                                VStack(width: 190, spacing: Metric.space6, alignment: .stretch) {
+                                    CalendarItemTitle(widgetId: "agenda-event-title", value: item.displayTitle,
+                                                      ink: item.selected ? vm.categoryInk(item.color) : Color.text.body)
+                                    CalendarItemDetail(widgetId: "agenda-event-detail", value: item.agendaDetail, ink: Color.text.caption)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+          if (!vm.organizeTasksByList) {
+            VStack(width: 216, spacing: Metric.space8, alignment: .leading) {
+            if (vm.hasTasksToday) {
+                VStack(id: "tasks-today", width: 216, spacing: Metric.space8, alignment: .leading) {
+                    Label(text: "TASKS DUE TODAY", style: .caption, selectable: false)
+                    for (item in vm.tasksToday, key: item.key, id: "tasks", spacing: Metric.space8) {
+                        HStack(width: 216, height: 22, spacing: Metric.space8) {
+                            CheckBox(id: "task-completed", text: "", boxSize: 17, framePadding: 0,
+                                     checked: item.completed, uncheckedColor: Color.text.body, accessibilityName: item.title,
+                                     motionEnabled: false, onToggled: callback(vm.taskAction(item.id, item.occurrenceStart)))
+                            LabelButton(id: "task-open", text: item.displayTitle, width: 140,
+                                        horizontalPadding: 0, tone: .borderless,
+                                        fontSize: vm.eventTextSize == 0 ? Metric.textDescription : (vm.eventTextSize == 2 ? Metric.textHeader : Metric.textBody),
+                                        lineHeight: vm.eventTextSize == 0 ? Metric.textDescriptionLineHeight : (vm.eventTextSize == 2 ? Metric.textHeaderLineHeight : Metric.textBodyLineHeight),
+                                        textColor: item.completed ? Color.text.caption : Color.text.body,
+                                        onClick: callback(vm.eventAction(item.id, item.occurrenceStart)))
+                            Spacer()
+                            CalendarItemDetail(widgetId: "task-due-label", value: item.dueLabel, ink: Color.text.caption)
+                        }
+                    }
+                }
+            }
+            if (vm.hasConnectedTasks) {
+                VStack(id: "connected-tasks", width: 216, spacing: Metric.space8, alignment: .leading) {
+                    Label(text: "CONNECTED TASKS", style: .caption, selectable: false)
+                    for (item in vm.connectedTasks, key: item.key, id: "connected-task-items", spacing: Metric.space8) {
+                        VStack(width: 216, spacing: Metric.space4, alignment: .stretch) {
+                            CalendarItemTitle(widgetId: "connected-task-title", value: item.title, ink: Color.text.body)
+                            CalendarItemDetail(widgetId: "connected-task-detail", value: item.detail, ink: Color.text.caption)
+                            HStack(spacing: Metric.space8) {
+                                LabelButton(id: "connected-task-complete", text: item.completed ? "Reopen" : "Complete", tone: .borderless,
+                                            enabled: item.canWrite && !vm.connectedTaskSaving, onClick: callback(vm.connectedTaskCompletionAction(item.accountId, item.listId, item.key)))
+                                LabelButton(id: "connected-task-edit", text: "Edit", tone: .borderless, enabled: item.canEdit && !vm.connectedTaskSaving,
+                                            onClick: callback(vm.connectedTaskEditAction(item.accountId, item.listId, item.key)))
+                                LabelButton(id: "connected-task-delete", text: "Delete", tone: .borderless, enabled: item.canWrite && !vm.connectedTaskSaving,
+                                            onClick: callback(vm.connectedTaskDeleteAction(item.accountId, item.listId, item.key)))
+                            }
+                            if (item.canHide) {
+                                HStack(spacing: Metric.space8) {
+                                    LabelButton(id: "connected-task-hide", text: item.hidden ? "Unhide" : "Hide", tone: .borderless,
+                                                accessibilityName: item.title, onClick: callback(vm.connectedTaskHiddenAction(item.accountId, item.listId, item.key)))
+                                    LabelButton(id: "connected-task-personal", text: "Personal details", tone: .borderless,
+                                                onClick: callback(vm.connectedTaskPersonalAction(item.accountId, item.listId, item.key)))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            }
+          } else {
+            VStack(id: "tasks-by-list", width: 216, spacing: Metric.space8, alignment: .leading) {
+                for (group in vm.taskGroups, key: group.id, id: "task-list-groups", spacing: Metric.space8) {
+                    VStack(width: 216, spacing: Metric.space8, alignment: .leading) {
+                        Label(id: "task-list-heading", text: group.title, style: .caption, elideRight: true, selectable: false)
+                        for (item in group.local, key: item.key, id: "grouped-local-tasks", spacing: Metric.space8) {
+                            HStack(width: 216, height: 22, spacing: Metric.space8) {
+                                CheckBox(id: "task-completed", text: "", boxSize: 17, framePadding: 0,
+                                         checked: item.completed, uncheckedColor: Color.text.body, accessibilityName: item.title,
+                                         motionEnabled: false, onToggled: callback(vm.taskAction(item.id, item.occurrenceStart)))
+                                LabelButton(id: "task-open", text: item.displayTitle, width: 140, horizontalPadding: 0, tone: .borderless,
+                                            fontSize: vm.eventTextSize == 0 ? Metric.textDescription : (vm.eventTextSize == 2 ? Metric.textHeader : Metric.textBody),
+                                            lineHeight: vm.eventTextSize == 0 ? Metric.textDescriptionLineHeight : (vm.eventTextSize == 2 ? Metric.textHeaderLineHeight : Metric.textBodyLineHeight),
+                                            textColor: item.completed ? Color.text.caption : Color.text.body,
+                                            onClick: callback(vm.eventAction(item.id, item.occurrenceStart)))
+                                Spacer()
+                                CalendarItemDetail(widgetId: "task-due-label", value: item.dueLabel, ink: Color.text.caption)
+                            }
+                        }
+                        for (item in group.connected, key: item.key, id: "grouped-connected-tasks", spacing: Metric.space8) {
+                            VStack(width: 216, spacing: Metric.space4, alignment: .stretch) {
+                                CalendarItemTitle(widgetId: "connected-task-title", value: item.title, ink: Color.text.body)
+                                CalendarItemDetail(widgetId: "connected-task-detail", value: item.detail, ink: Color.text.caption)
+                                HStack(spacing: Metric.space8) {
+                                    LabelButton(id: "connected-task-complete", text: item.completed ? "Reopen" : "Complete", tone: .borderless,
+                                                enabled: item.canWrite && !vm.connectedTaskSaving, onClick: callback(vm.connectedTaskCompletionAction(item.accountId, item.listId, item.key)))
+                                    LabelButton(id: "connected-task-edit", text: "Edit", tone: .borderless, enabled: item.canEdit && !vm.connectedTaskSaving,
+                                                onClick: callback(vm.connectedTaskEditAction(item.accountId, item.listId, item.key)))
+                                    LabelButton(id: "connected-task-delete", text: "Delete", tone: .borderless, enabled: item.canWrite && !vm.connectedTaskSaving,
+                                                onClick: callback(vm.connectedTaskDeleteAction(item.accountId, item.listId, item.key)))
+                                }
+                                if (item.canHide) {
+                                    HStack(spacing: Metric.space8) {
+                                        LabelButton(id: "connected-task-hide", text: item.hidden ? "Unhide" : "Hide", tone: .borderless,
+                                                    accessibilityName: item.title, onClick: callback(vm.connectedTaskHiddenAction(item.accountId, item.listId, item.key)))
+                                        LabelButton(id: "connected-task-personal", text: "Personal details", tone: .borderless,
+                                                    onClick: callback(vm.connectedTaskPersonalAction(item.accountId, item.listId, item.key)))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+          }
+        }
+    }
+    }
+}
+
+let CalendarTimeline(): View = VStack(id: "timeline-view", width: vm.gridWidth, spacing: Metric.space0, alignment: .leading) {
+    HStack(height: 56, spacing: Metric.space0, alignment: .top) {
+        VStack(width: vm.timeGutterWidth, height: 56, topPadding: 22, alignment: .leading) {
+            Label(text: vm.zoneOffset, style: .caption, selectable: false)
+        }
+        for (day in vm.timeline, key: day.id, id: "timeline-headings", horizontal: true) {
+            VStack(width: day.width, height: 56, spacing: Metric.space6, alignment: .center) {
+                Label(text: day.weekday, style: .caption, selectable: false,
+                      color: day.today ? Color.red.text : (day.weekend ? Color.text.body : Color.text.caption))
+                HStack(spacing: Metric.space4, alignment: .center) {
+                    CalendarDateNumber(widgetId: "timeline-date", label: day.number, date: day.id,
+                                       currentMonth: true, today: day.today, selected: day.selected, weekend: day.weekend,
+                                       choose: callback(vm.dateAction(day.id)))
+                }
+            }
+        }
+        if (vm.showAdditionalTimeZone) {
+            VStack(id: "additional-zone-heading", width: vm.additionalTimeZoneWidth, height: 56,
+                   spacing: Metric.space2, alignment: .leading) {
+                Label(text: "Selected day", style: .caption, selectable: false)
+                Label(id: "additional-zone-date", text: vm.additionalTimeZoneDate, style: .caption, selectable: false)
+                Label(id: "additional-zone-name", text: vm.additionalTimeZoneHeading, style: .caption, elideRight: true, selectable: false)
+            }
+        }
+    }
+    ZStack(width: vm.gridWidth, height: vm.allDayHeight, alignment: .topLeading) {
+        ScrollView(id: "all-day-scroll", width: vm.gridWidth, height: vm.allDayHeight, showIndicator: false) {
+            HStack(spacing: Metric.space0, alignment: .top) {
+                VStack(width: vm.timeGutterWidth, height: 32, topPadding: 10, alignment: .leading) {
+                    Label(text: "All-day", style: .caption, selectable: false)
+                }
+                for (day in vm.timeline, key: day.id, id: "all-day-columns", horizontal: true) {
+                    VStack(width: day.width, leftPadding: Metric.space4, rightPadding: Metric.space4,
+                           topPadding: Metric.space4, spacing: Metric.space0, alignment: .leading) {
+                        for (item in day.allDayEvents, key: item.key, id: "all-day-events", spacing: Metric.space2) {
+                            EventListener(id: "all-day-drag", width: day.width - 8, height: 22,
+                                          onInput: callback(vm.allDayDragAction(item.id, item.occurrenceStart, day.id))) {
+                                CalendarEventChip(widgetId: "all-day-event", title: item.displayTitle,
+                                                  width: day.width - 8, height: 22, colorIndex: item.color, dimmed: item.dimmed,
+                                                  choose: callback(vm.eventAction(item.id, item.occurrenceStart)))
+                            }
+                        }
+                    }
+                }
+                if (vm.showAdditionalTimeZone) { VStack(width: vm.additionalTimeZoneWidth, height: 32) {} }
+            }
+        }
+        VStack(id: "all-day-preview-layer", width: vm.gridWidth, height: vm.allDayHeight,
+               leftPadding: vm.dragPreview.left, topPadding: vm.dragPreview.top,
+               visible: vm.dragPreview.visible && vm.dragPreview.allDay, alignment: .leading) {
+            VStack(id: "all-day-preview-outline", width: vm.dragPreview.width, height: vm.dragPreview.height,
+                   borderWidth: 2, borderColor: vm.dragOutlineColor(vm.dragPreview.valid), cornerRadius: Metric.radius6,
+                   backgroundColor: Color.transparent, leftPadding: Metric.space4, alignment: .leading) {
+                Label(id: "all-day-preview-text", text: vm.dragPreview.label, style: .caption, elideRight: true, selectable: false)
+            }
+        }
+    }
+    ScrollView(id: "timeline-scroll", width: vm.gridWidth,
+               height: vm.timelineViewportHeight(), showIndicator: false) {
+        ZStack(width: vm.gridWidth, height: vm.dayHeight, alignment: .topLeading) {
+            VStack(id: "workday-highlight-layer", width: vm.gridWidth, height: vm.dayHeight,
+                   topPadding: vm.workdayOffset, alignment: .topLeading) {
+                HStack(leftPadding: vm.timeGutterWidth, spacing: Metric.space0) {
+                    VStack(id: "workday-highlight", width: vm.gridWidth - vm.timeGutterWidth - vm.additionalTimeZoneWidth,
+                           height: vm.workdayHeight, backgroundColor: Color.subSurface) {}
+                }
+            }
+            HStack(leftPadding: vm.timeGutterWidth, spacing: Metric.space0, alignment: .top) {
+                for (day in vm.timeline, key: day.id, id: "timeline-tints", horizontal: true) {
+                    VStack(width: day.width, height: vm.dayHeight) {
+                        CalendarTint(width: day.width, height: vm.dayHeight, shown: day.today)
+                    }
+                }
+            }
+            HStack(spacing: Metric.space0, alignment: .top) {
+                VStack(width: vm.timeGutterWidth, spacing: Metric.space0, alignment: .leading) {
+                    for (hour in vm.hours, key: hour.id, id: "time-hours") {
+                        VStack(width: vm.timeGutterWidth, height: vm.hourHeight, alignment: .leading) {
+                            Label(id: "time-hour", text: hour.label, style: .caption, selectable: false)
+                        }
+                    }
+                }
+                for (lane in vm.timelineLanes, key: lane.id, id: "timeline-lanes", horizontal: true) {
+                    VStack(width: lane.width, spacing: Metric.space0, alignment: .leading) {
+                        for (segment in lane.segments, key: segment.id, id: "timeline-segments") {
+                            VStack(width: lane.width, height: segment.height,
+                                   leftPadding: lane.width >= 24 ? Metric.space6 : Metric.space0,
+                                   topPadding: segment.height > 8 ? Metric.space2 : Metric.space0,
+                                   spacing: Metric.space0, alignment: .leading) {
+                                if (segment.candidate) {
+                                    AbstractButton(id: "free-slot", width: lane.width >= 24 ? lane.width - 12 : lane.width,
+                                                   height: segment.height > 8 ? segment.height - 4 : segment.height,
+                                                   accessibilityName: segment.accessibility, horizontalPadding: Metric.space0,
+                                                   cornerRadius: Metric.radius6, normalColor: Color.red.subtle,
+                                                   motionEnabled: false, onClick: callback(vm.freeSlotAction(segment.id))) {
+                                        VStack(padding: Metric.space4, spacing: Metric.space4, alignment: .leading) {
+                                            Label(text: segment.title, style: .caption, color: Color.red.text, selectable: false)
+                                            Label(text: segment.time, style: .caption, color: Color.red.text, elideRight: true, selectable: false)
+                                        }
+                                    }
+                                } else {
+                                EventListener(id: "timeline-event-drag", visible: !segment.gap,
+                                              width: lane.width >= 24 ? lane.width - 12 : lane.width,
+                                              height: segment.height > 8 ? segment.height - 4 : segment.height,
+                                              onInput: callback(vm.eventDragAction(segment.eventId, segment.occurrenceStart, lane.id))) {
+                                    AbstractButton(id: "timeline-event", accessibilityName: segment.title,
+                                                   width: lane.width >= 24 ? lane.width - 12 : lane.width,
+                                                   height: segment.height > 8 ? segment.height - 4 : segment.height,
+                                                   horizontalPadding: Metric.space0, cornerRadius: Metric.radius6,
+                                                   motionEnabled: false, normalColor: segment.dimmed ? Color.subSurface : vm.categorySurface(segment.color),
+                                                   onClick: callback(vm.eventAction(segment.eventId, segment.occurrenceStart))) {
+                                        VStack(padding: segment.height >= 26 ? Metric.space6 : Metric.space2,
+                                               spacing: Metric.space4, alignment: .leading) {
+                                            CalendarItemTitle(widgetId: "timeline-event-title", value: segment.title,
+                                                              ink: segment.dimmed ? Color.text.caption : vm.categoryInk(segment.color))
+                                            CalendarItemDetail(widgetId: "timeline-event-time", value: segment.time,
+                                                               ink: Color.text.caption, shown: segment.height >= 42)
+                                        }
+                                    }
+                                }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (vm.showAdditionalTimeZone) {
+                    VStack(id: "additional-zone-hours", width: vm.additionalTimeZoneWidth, spacing: Metric.space0, alignment: .leading) {
+                        for (hour in vm.additionalTimeZoneHours, key: hour.id, id: "additional-zone-rows") {
+                            VStack(width: vm.additionalTimeZoneWidth, height: vm.hourHeight, alignment: .leading) {
+                                Label(id: "additional-zone-hour", text: hour.label, style: .caption, elideRight: true, selectable: false)
+                            }
+                        }
+                    }
+                }
+            }
+            if (vm.showNow) {
+                VStack(id: "current-time-marker", leftPadding: 45,
+                       topPadding: vm.nowOffset > 3 ? vm.nowOffset - 3 : 0, alignment: .leading) {
+                    HStack(height: 6, spacing: Metric.space0) {
+                        CalendarDot(ink: Color.red)
+                        MenuDivider(axis: .horizontal, lineLength: vm.gridWidth - 51 - vm.additionalTimeZoneWidth,
+                                    thickness: 1, crossPadding: 0, linePadding: 0, dividerColor: Color.red)
+                    }
+                }
+            }
+            VStack(id: "drag-preview-layer", width: vm.gridWidth, height: vm.dayHeight,
+                   leftPadding: vm.dragPreview.left, topPadding: vm.dragPreview.top,
+                   visible: vm.dragPreview.visible && !vm.dragPreview.allDay, alignment: .leading) {
+                VStack(id: "drag-preview-outline", width: vm.dragPreview.width, height: vm.dragPreview.height,
+                       borderWidth: 2, borderColor: vm.dragOutlineColor(vm.dragPreview.valid), cornerRadius: Metric.radius6,
+                       backgroundColor: Color.transparent, padding: Metric.space4, alignment: .leading) {
+                    Label(id: "drag-preview-text", text: vm.dragPreview.label, style: .caption, elideRight: true, selectable: false)
+                }
+            }
+        }
+    }
+}
+
+let CalendarMonth(): View = ScrollView(id: "month-scroll", width: vm.gridWidth, height: vm.canvasBodyHeight, showIndicator: false) {
+    HStack(id: "month-view", width: vm.gridWidth, spacing: Metric.space0, alignment: .top) {
+      if (vm.showWeekNumbers) {
+        VStack(width: 32, spacing: Metric.space0, alignment: .leading) {
+            VStack(width: 32, height: 24) {}
+            for (week in vm.mainMonthWeeks, key: week.id, id: "month-week-numbers") {
+                VStack(width: 32, height: 116, topPadding: Metric.space8, alignment: .center) {
+                    Label(id: "month-week-number", text: week.weekNumber, style: .caption, selectable: false)
+                }
+            }
+        }
+      }
+      VStack(width: vm.monthGridWidth, spacing: Metric.space0, alignment: .leading) {
+        CalendarWeekdays(width: vm.monthGridWidth, cellWidth: vm.monthColumnWidth, abbreviated: false)
+        for (day in vm.mainMonthDays, key: day.id, id: "month-days", itemWidth: vm.monthColumnWidth,
+             itemHeight: 116, columns: 7, width: vm.monthGridWidth, height: vm.mainMonthHeight, spacing: Metric.space0) {
+            ZStack(width: vm.monthColumnWidth, height: 116, alignment: .topLeading) {
+                CalendarTint(width: vm.monthColumnWidth, height: 116, shown: day.today)
+                VStack(width: vm.monthColumnWidth, padding: Metric.space8, spacing: Metric.space4, alignment: .leading) {
+                    HStack(spacing: Metric.space4, alignment: .center) {
+                        CalendarDateNumber(widgetId: "month-date", label: day.label, date: day.id, width: 24,
+                                           currentMonth: day.inPeriod, today: day.today, selected: day.selected, weekend: day.weekend,
+                                           choose: callback(vm.dateAction(day.id)))
+                    }
+                    for (item in day.events, key: item.key, id: "month-events", spacing: Metric.space4) {
+                        CalendarEventChip(widgetId: "month-event", title: item.displayTitle, width: vm.monthColumnWidth - 16,
+                                          height: (vm.eventTextSize == 0 ? Metric.textCaptionLineHeight : (vm.eventTextSize == 2 ? Metric.textBodyLineHeight : Metric.textDescriptionLineHeight)) + Metric.space8,
+                                          colorIndex: item.color, dimmed: item.dimmed,
+                                          choose: callback(vm.eventAction(item.id, item.occurrenceStart)))
+                    }
+                    if (day.more != "") {
+                        LabelButton(id: "month-more", text: day.more, tone: .borderless,
+                                    horizontalPadding: 0, height: 14, fontSize: Metric.textCaption,
+                                    textColor: Color.text.caption, onClick: callback(vm.showDayAction(day.id)))
+                    }
+                }
+            }
+        }
+      }
+    }
+}
+
+let CalendarYear(): View = ScrollView(id: "year-scroll", width: vm.gridWidth, height: vm.canvasBodyHeight, showIndicator: false) {
+    VStack(id: "year-view", width: vm.gridWidth, spacing: Metric.space0, alignment: .leading) {
+        for (month in vm.yearMonths, key: month.id, id: "year-months", itemWidth: vm.yearMonthWidth, itemHeight: 165,
+             columns: 3, width: vm.gridWidth, height: 736, spacing: Metric.space24) {
+            VStack(width: vm.yearMonthWidth, height: 165, spacing: Metric.space2, alignment: .leading) {
+                LabelButton(id: "year-month", text: month.monthName, height: 24, horizontalPadding: 0,
+                            tone: .borderless, textColor: Color.text.body,
+                            onClick: callback(vm.showMonthAction(month.id)))
+                CalendarWeekdays(width: vm.yearMonthWidth, cellWidth: vm.yearMonthWidth / 7, height: 16)
+                for (day in month.days, key: day.id, id: "year-days", itemWidth: vm.yearMonthWidth / 7,
+                     itemHeight: 20, columns: 7, width: vm.yearMonthWidth, height: 120, spacing: Metric.space0) {
+                    CalendarDateNumber(widgetId: "year-date", label: day.label, date: day.id, width: vm.yearMonthWidth / 7,
+                                       height: 18, compact: true, currentMonth: day.inPeriod,
+                                       today: day.today && day.inPeriod, selected: day.selected, weekend: day.weekend,
+                                       choose: callback(vm.dateAction(day.id)))
+                }
+            }
+        }
+    }
+}
+
+let CalendarCanvas(): View = VStack(id: "calendar-canvas", width: vm.canvasWidth, height: vm.columnHeight,
+       padding: Metric.space16, spacing: Metric.space0, alignment: .stretch) {
+    HStack(id: "date-navigation", height: 40, spacing: Metric.space8) {
+        Label(id: "date-heading", text: vm.viewHeading, style: .header, selectable: false)
+        Spacer()
+        IconButton(iconName: "generalchevronLeft", iconSize: 18, width: 22, horizontalPadding: 0,
+                   accessibilityName: "Previous period", onClick: vm.previous)
+        PushButton(id: "today", text: "Today", width: 52, onClick: vm.goToday)
+        IconButton(iconName: "generalchevronRight", iconSize: 18, width: 22, horizontalPadding: 0,
+                   accessibilityName: "Next period", onClick: vm.next)
+    }
+    VStack(height: Metric.space8) {}
+    ZStack(id: "calendar-canvas-body", width: vm.gridWidth,
+           height: vm.canvasBodyHeight, alignment: .topLeading) {
+            if (vm.showTimeline) {
+                CalendarTimeline()
+            }
+            if (vm.showMonth) {
+                CalendarMonth()
+            }
+            if (vm.showYear) {
+                CalendarYear()
+            }
+    }
+    HStack(id: "calendar-status", width: vm.gridWidth, height: 24, spacing: Metric.space6) {
+        CalendarDot(ink: Color.red, diameter: 5)
+        Label(id: "workspace-message", text: vm.dragPreview.visible ? vm.dragPreview.message :
+              (vm.dragFeedback != "" ? vm.dragFeedback : (vm.findingFreeTime ? vm.freeTimeMessage : vm.workspaceMessage)),
+              style: .caption, elideRight: true, selectable: false)
+        if (!vm.localActive) {
+            LabelButton(id: "retry-local-workspace", text: "Retry calendar storage", tone: .borderless, onClick: vm.startLocalWorkspace)
+        }
+        Spacer()
+        Label(text: vm.zoneLabel, style: .caption, selectable: false)
+    }
+    if (vm.saveReceipt != "") {
+        HStack(id: "save-receipt", width: vm.gridWidth, height: 48, spacing: Metric.space8, alignment: .top) {
+            InputField(id: "save-receipt-text", text: vm.saveReceipt, readOnly: true, multiline: true,
+                       wrapEnabled: true, surface: .flat, width: vm.gridWidth - 32, height: 48,
+                       accessibilityName: "Saved destination")
+            IconButton(id: "dismiss-save-receipt", iconName: "generalclose", iconSize: 18, width: 24, height: 24,
+                       accessibilityName: "Dismiss saved destination", onClick: vm.dismissSaveReceipt)
+        }
+    }
+}
+
+let CalendarInspectorPane(): View = ScrollView(id: "inspector-scroll", visible: vm.showInspectorPanel, width: 288, height: vm.columnHeight, showIndicator: false) {
+    VStack(id: "event-inspector", width: 288, padding: Metric.space16,
+           spacing: Metric.space8, alignment: .stretch) {
+        HStack(height: 22, spacing: Metric.space0, alignment: .top) {
+            Label(text: "EVENT DETAILS", style: .caption, selectable: false)
+            Spacer()
+            if (vm.hasSelectedEvent) {
+                IconButton(id: "event-more", iconName: "generalmoreHorizontal", width: 22, iconSize: 18,
+                           horizontalPadding: 0, accessibilityName: "More event actions", onClick: vm.openSelectedActions)
+            }
+        }
+        if (vm.hasSelectedEvent) {
+            VStack(width: 256, spacing: Metric.space8, alignment: .stretch) {
+                if (vm.selectedHidden) {
+                    Label(id: "selected-hidden-note", text: "Hidden item", style: .caption, selectable: false)
+                }
+                InputField(id: "selected-title", text: vm.selectedTitle, readOnly: true, multiline: true,
+                           wrapEnabled: true, surface: .flat, width: 256, height: 48, fontWeight: 700,
+                           accessibilityName: "Selected event title")
+                HStack(height: 18, spacing: Metric.space8) {
+                    CalendarDot(ink: vm.categoryColor(vm.inspector.color))
+                    Label(text: vm.inspector.calendar, style: .body, elideRight: true, selectable: false,
+                          color: vm.categoryInk(vm.inspector.color))
+                }
+                if (vm.selectedCanBadge) {
+                  VStack(width: 256, spacing: Metric.space4, alignment: .leading) {
+                    HStack(width: 256, spacing: Metric.space8) {
+                        Label(text: "Badge", style: .caption, selectable: false)
+                        if (vm.selectedBadgeVisible) { Label(id: "selected-event-badge", text: vm.selectedBadge, style: .body, selectable: false) }
+                        Spacer()
+                        LabelButton(id: "edit-event-badge", text: vm.selectedBadge == "" ? "Add" : "Change", tone: .borderless,
+                                    accessibilityName: "Edit event badge", onClick: vm.openSelectedBadgeEditor)
+                    }
+                    if (vm.eventBadgeEditorOpen) {
+                        VStack(width: 256, spacing: Metric.space4, alignment: .leading) {
+                            InputField(id: "event-badge-input", text: vm.eventBadgeDraft, placeholder: "Emoji or symbol",
+                                       width: 256, height: 22, accessibilityName: "Event badge", onEdited: vm.eventBadgeEdited)
+                            Label(text: "Leave empty to remove the badge.", style: .description, selectable: false)
+                            Label(id: "event-badge-error", text: vm.eventBadgeError, style: .description, selectable: false)
+                            HStack(width: 256, spacing: Metric.space8) {
+                                PushButton(id: "save-event-badge", text: "Save", onClick: vm.saveSelectedBadge)
+                                LabelButton(id: "cancel-event-badge", text: "Cancel", tone: .borderless, onClick: vm.cancelSelectedBadge)
+                            }
+                        }
+                    }
+                  }
+                }
+                if (vm.hasSelectedEventCopies) {
+                    VStack(spacing: Metric.space4, alignment: .stretch) {
+                        Label(text: "IDENTICAL EVENT COPIES", style: .caption, selectable: false)
+                        Label(text: "Edits affect only the selected copy. Turn off combining to drag an item.", style: .description, selectable: false)
+                        for (copy in vm.selectedEventCopies, key: copy.key, id: "event-copy-list", spacing: Metric.space4) {
+                            PushButton(id: "event-copy", text: copy.label, accessibilityName: copy.label, width: 256,
+                                       onClick: callback(vm.eventAction(copy.id, copy.occurrenceStart)))
+                        }
+                    }
+                }
+                if (vm.inspector.callUrl != "") {
+                    PushButton(id: "open-event-link", text: "Open link", width: 256, tone: .primary, onClick: vm.openSelectedCall)
+                }
+                VStack(spacing: Metric.space6, alignment: .stretch) {
+                    Label(text: "When", style: .caption, selectable: false)
+                    VStack(spacing: Metric.space0, alignment: .stretch) {
+                        Label(text: vm.inspector.date, style: .body)
+                        Label(text: vm.inspector.duration, style: .body)
+                    }
+                }
+                if (vm.hasSelectedFavoriteTimes) {
+                    VStack(spacing: Metric.space8, alignment: .stretch) {
+                        Label(text: "FAVORITE TIME ZONES", style: .caption, selectable: false)
+                        for (favorite in vm.selectedFavoriteTimes, key: favorite.id, id: "favorite-event-times", spacing: Metric.space8) {
+                            VStack(spacing: Metric.space2, alignment: .stretch) {
+                                Label(id: "favorite-event-zone", text: favorite.id, style: .caption, elideRight: true, selectable: false)
+                                Label(id: "favorite-event-start", text: "Starts " + favorite.start, style: .body, selectable: false)
+                                Label(id: "favorite-event-end", text: "Ends " + favorite.end, style: .body, selectable: false)
+                            }
+                        }
+                    }
+                }
+                if (vm.favoriteAllDayNote) {
+                    Label(id: "favorite-all-day-note", text: "All-day dates do not change between time zones.", style: .description, selectable: false)
+                }
+                if (vm.inspector.location != "") {
+                    CalendarDetail(label: "Location", value: vm.inspector.location)
+                }
+                if (vm.locationMapEligible) {
+                    VStack(width: 256, spacing: Metric.space8, alignment: .stretch) {
+                        Label(text: "MAP", style: .caption, selectable: false)
+                        if (vm.locationMapsSupported) {
+                            VStack(width: 256, spacing: Metric.space4, alignment: .stretch) {
+                                EventListener(id: "event-map-viewport", width: 256, height: 256, onSizeChanged: vm.locationMapViewportChanged) {
+                                    ZStack(width: 256, height: 256, alignment: .center) {
+                                        if (vm.hasLocationMap) {
+                                            ZStack(width: 256, height: 256, alignment: .center) {
+                                                Image(id: "event-location-map", source: vm.locationMapImage, width: 256, height: 256, preserveAspect: true)
+                                                CalendarDot(ink: Color.red, diameter: Metric.space8)
+                                            }
+                                        } else {
+                                            Label(id: "event-map-status", text: vm.locationMapStatus, style: .description, selectable: false)
+                                        }
+                                    }
+                                }
+                                if (vm.hasLocationMap) {
+                                    VStack(spacing: Metric.space4, alignment: .leading) {
+                                        Label(id: "event-map-result", text: vm.locationMapResolved, style: .caption, elideRight: true, selectable: false)
+                                        LabelButton(id: "map-data-sources", text: "Map data sources", tone: .borderless, onClick: vm.openMapAttribution)
+                                    }
+                                } else {
+                                    if (!vm.locationMapLoading) {
+                                        LabelButton(id: "event-map-retry", text: "Try again", tone: .borderless, onClick: vm.retryLocationMap)
+                                    }
+                                }
+                            }
+                        } else {
+                            Label(text: vm.locationMapStatus, style: .description, selectable: false)
+                        }
+                    }
+                }
+                CalendarOption(label: "Alert", value: vm.inspector.alert)
+                CalendarOption(label: "Repeat", value: vm.inspector.repeat)
+                CalendarOption(label: "Availability", value: vm.inspector.availability)
+                if (vm.inspector.priority != "") {
+                    CalendarDetail(label: "Priority", value: vm.inspector.priority)
+                }
+                if (vm.inspector.progress != "") {
+                    CalendarDetail(label: "Progress", value: vm.inspector.progress)
+                }
+                if (vm.inspector.deadline != "") {
+                    CalendarDetail(label: "Deadline", value: vm.inspector.deadline)
+                }
+                if (vm.inspector.tags != "") {
+                    CalendarDetail(label: "Tags", value: vm.inspector.tags)
+                }
+                if (vm.inspector.notes != "") {
+                    CalendarDetail(label: "Notes", value: vm.inspector.notes)
+                }
+                if (vm.inspector.linkedName != "") {
+                    VStack(spacing: Metric.space8, alignment: .stretch) {
+                        Label(text: "LINKED WORK", style: .caption, selectable: false)
+                        AbstractButton(id: "linked-work", width: 256, height: 44,
+                                       normalColor: Color.transparent, cornerRadius: Metric.radius6,
+                                       accessibilityName: vm.inspector.linkedName, onClick: vm.openSelectedWork) {
+                            HStack(padding: Metric.space12, spacing: Metric.space8) {
+                                Image(iconName: "nodesfolder", iconSize: 18)
+                                Label(text: vm.inspector.linkedName, style: .body, elideRight: true, selectable: false)
+                                Spacer()
+                                Image(iconName: "generalchevronRight", iconSize: 18)
+                            }
+                        }
+                    }
+                }
+                if (vm.selectedConnected) {
+                    PushButton(id: "event-personal-details", text: "Personal details", width: 256, onClick: vm.openSelectedPersonalDetails)
+                }
+                PushButton(id: "edit-event", text: "Edit event", width: 256, enabled: vm.selectedEventEditable && !vm.eventSaving, onClick: vm.editSelectedEvent)
+                if (!vm.selectedEventEditable) { Label(id: "event-read-only", text: "Read-only", style: .caption, selectable: false) }
+                Label(text: vm.inspector.updated, style: .caption, selectable: false)
+            }
+        } else {
+            Label(text: "Select an event to see its details.", style: .description, selectable: false)
+        }
+        Menu(id: "event-actions", showIconSlot: false) {
+            MenuItem(label: "Edit event", showChevron: false, enabled: vm.selectedEventEditable && !vm.eventSaving, onClick: vm.editSelectedEvent)
+            MenuItem(id: "toggle-hidden-item", label: vm.selectedHideAction, showChevron: false, onClick: vm.toggleSelectedHidden)
+            MenuItem(id: "delete-selected-item", label: "Delete item…", showChevron: false, enabled: !vm.eventSaving, onClick: vm.beginDeleteSelected)
+            if (vm.inspector.taskAction != "") {
+                MenuItem(id: "toggle-selected-task", label: vm.inspector.taskAction, showChevron: false, onClick: vm.toggleSelectedTask)
+            }
+        }
+    }
+}
+
+let CreateCalendarDialog(): View = Modal(id: "calendar-modal", open: vm.calendarModalOpen, title: "Create calendar",
+      showIcon: false, buttonCount: 2, primaryText: "Create calendar", secondaryText: "Cancel",
+      onPrimaryClicked: vm.createCalendar, onSecondaryClicked: vm.cancelCalendar,
+      onCanceled: vm.cancelCalendar, motionEnabled: false, verticalOffset: 0) {
+    VStack(spacing: Metric.space12) {
+        Label(text: "Calendar name", style: .body, selectable: false)
+        InputField(id: "calendar-name", text: vm.calendarName, placeholder: "Calendar name",
+                   width: 420, onEdited: vm.calendarEdited, onSubmit: vm.createCalendar)
+        HStack(width: 420, height: 30, spacing: Metric.space8) {
+            Label(text: "Color", style: .body, flex: 1, selectable: false)
+            ListItemSelector(id: "calendar-color", options: vm.calendarColorLabels, currentIndex: vm.calendarColorChoice,
+                             width: 170, height: 22, accessibilityName: "Calendar color", onCurrentIndexChanged: vm.calendarColorChosen)
+        }
+        Label(text: vm.modalMessage, style: .description, selectable: false)
+    }
+}
+
+// Each field opens the matching picker while displaying the current draft value.
+let EventDateField(widgetId: String, value: String, name: String, choose: () -> Void): View = PushButton(id: widgetId, text: value, width: 160, height: 22, enabled: !vm.eventSaving, accessibilityName: name, onClick: choose)
+
+let EventTimeField(widgetId: String, value: String, name: String, choose: () -> Void): View = PushButton(id: widgetId, text: value, width: 100, height: 22, enabled: !vm.eventSaving, accessibilityName: name, onClick: choose)
+
+// The date picker has its own month navigation and does not navigate the main calendar.
+let EventDatePicker(): View = Popover(id: "event-date-picker", width: 240, padding: Metric.space12,
+        motionEnabled: false, accessibilityName: "Choose date") {
+    VStack(width: 216, height: 232, spacing: Metric.space4, alignment: .leading) {
+        HStack(width: 216, height: 24, spacing: Metric.space4) {
+            Label(text: vm.datePickerHeading, style: .header, selectable: false)
+            Spacer()
+            IconButton(id: "picker-previous-month", iconName: "generalchevronLeft", iconSize: 18,
+                       width: 22, horizontalPadding: 0, accessibilityName: "Previous month", onClick: vm.previousPickerMonth)
+            IconButton(id: "picker-next-month", iconName: "generalchevronRight", iconSize: 18,
+                       width: 22, horizontalPadding: 0, accessibilityName: "Next month", onClick: vm.nextPickerMonth)
+        }
+        CalendarWeekdays(width: 216, cellWidth: 216 / 7)
+        for (day in vm.datePickerDays, key: day.id, id: "picker-days", itemWidth: 216 / 7,
+             itemHeight: 30, columns: 7, width: 216, height: 176, spacing: Metric.space0) {
+            VStack(width: 216 / 7, height: 30, alignment: .center) {
+                CalendarDateNumber(widgetId: "picker-date", label: day.label, date: day.id,
+                                   currentMonth: day.currentMonth, today: day.selected, selected: day.selected, weekend: day.weekend,
+                                   choose: callback(vm.pickerDateAction(day.id)))
+            }
+        }
+    }
+}
+
+// The time picker stages minute-accurate choices until the user applies them.
+let EventTimePicker(): View = Popover(id: "event-time-picker", width: 240, padding: Metric.space12,
+        motionEnabled: false, accessibilityName: "Choose time") {
+    VStack(width: 216, spacing: Metric.space12, alignment: .stretch) {
+        Label(text: "Time", style: .header, selectable: false)
+        HStack(height: 42, spacing: Metric.space16, alignment: .top) {
+            VStack(width: 100, spacing: Metric.space8, alignment: .stretch) {
+                Label(text: "Hour", style: .caption, selectable: false)
+                ListItemSelector(id: "picker-hour", options: vm.timePickerHours, currentIndex: vm.timePickerHour,
+                                 width: 100, height: 22, accessibilityName: "Hour", onCurrentIndexChanged: vm.pickerHourChosen)
+            }
+            VStack(width: 100, spacing: Metric.space8, alignment: .stretch) {
+                Label(text: "Minute", style: .caption, selectable: false)
+                ListItemSelector(id: "picker-minute", options: vm.timePickerMinutes, currentIndex: vm.timePickerMinute,
+                                 width: 100, height: 22, accessibilityName: "Minute", onCurrentIndexChanged: vm.pickerMinuteChosen)
+            }
+        }
+        HStack(height: 22, spacing: Metric.space8) {
+            Spacer()
+            PushButton(id: "picker-time-cancel", text: "Cancel", width: 72, onClick: vm.cancelTimePicker)
+            PushButton(id: "picker-time-apply", text: "Apply", width: 80, tone: .primary, onClick: vm.applyTimePicker)
+        }
+    }
+}
+
+let CalendarEventDialog(): View = Modal(id: "event-modal", open: vm.eventModalOpen, accessibilityName: vm.taskListModalOpen ? "Choose a Reminders list" : vm.eventModalTitle,
+      showIcon: false, primaryText: "", minWidth: vm.taskListModalOpen ? 440 : 600, maxWidth: vm.taskListModalOpen ? 440 : 600, preferredWidth: vm.taskListModalOpen ? 440 : 600,
+      frameMinHeight: vm.taskListModalOpen ? 190 : (vm.eventDetailsOpen ? 610 : 448), frameColor: Color.surfacePanel, frameCornerRadius: Metric.radius12,
+      backdropColor: vm.quickAddBackdrop(Color.windowAlt), contentPadding: Metric.space24,
+      sectionSpacing: 0, motionEnabled: false, verticalOffset: 0, onCanceled: vm.cancelEventDialog) {
+    if (vm.taskListModalOpen) {
+        VStack(id: "task-list-form", width: 392, spacing: Metric.space12, alignment: .stretch) {
+            Label(text: "Choose a Reminders list", style: .title, selectable: false)
+            Label(text: "Choose a list for the selected account.", style: .body, selectable: false)
+            Label(text: "Similar account names may be different.", style: .body, selectable: false)
+            ListItemSelector(id: "task-list-choice", options: vm.taskListChoices, width: 392, height: 20,
+                             accessibilityName: "Reminders list", onCurrentIndexChanged: vm.taskListChosen)
+            HStack(spacing: Metric.space12) {
+                Spacer()
+                PushButton(id: "task-list-cancel", text: "Cancel", onClick: vm.cancelTaskList)
+                PushButton(id: "task-list-confirm", text: "Use list", tone: .primary, onClick: vm.confirmTaskList)
+            }
+            if (vm.taskListMessage != "") { Label(text: vm.taskListMessage, style: .description, selectable: false) }
+        }
+    } else {
+    VStack(id: "event-form", width: 552, spacing: Metric.space12, alignment: .stretch) {
+        HStack(height: 29, spacing: Metric.space0) {
+            Label(text: vm.eventModalTitle, style: .title2, selectable: false)
+            Spacer()
+            ZStack(width: 136, height: 22, alignment: .leading) {
+                Image(width: 136, height: 22, allowEmpty: true, cornerRadius: Metric.radius8, backgroundColor: Color.subSurface)
+                LabelSegmentedControl(id: "event-kind", borderWidth: 0, spacing: Metric.space2,
+                                      horizontalPadding: Metric.space0, verticalPadding: Metric.space0) {
+                    LabelButton(text: "Event", checkable: true, checked: vm.eventIsEvent, enabled: !vm.eventSaving && !vm.eventOccurrenceEditing,
+                                selectionStyle: .segmented, selectedColor: Color.red.subtle, onClick: vm.eventEventMode)
+                    LabelButton(text: "Task", checkable: true, checked: vm.eventTask, enabled: !vm.eventSaving && !vm.eventOccurrenceEditing,
+                                selectionStyle: .segmented, selectedColor: Color.red.subtle, onClick: vm.eventTaskMode)
+                }
+            }
+        }
+        Label(text: vm.eventTask ? "Task title or quick description" : "Event title or quick description", style: .description, selectable: false)
+        InputField(id: "event-quick", text: vm.eventQuickInput, placeholder: "Title or Title Fri 2–3pm /Place",
+                   width: 552, height: 22, enabled: !vm.eventSaving && !vm.eventOccurrenceEditing, clearButtonVisible: true, maximumLength: 1024,
+                   accessibilityName: vm.eventTask ? "Task title or quick description" : "Event title or quick description", onEdited: vm.eventQuickEdited)
+        if (vm.eventQuickMessage != "") {
+            VStack(spacing: Metric.space4, alignment: .leading) {
+                Label(id: "quick-entry-feedback", text: vm.eventQuickMessage, style: .caption, selectable: false,
+                      color: vm.eventQuickNeedsReview ? Color.red.text : Color.text.caption)
+                if (vm.eventQuickNeedsReview) {
+                    LabelButton(id: "use-quick-title", text: "Use this text as title", width: 150, tone: .borderless,
+                                enabled: !vm.eventSaving, onClick: vm.useQuickTextAsTitle)
+                }
+            }
+        }
+        HStack(id: "event-preview", height: 24, spacing: Metric.space8, alignment: .top) {
+            if (vm.eventQuickPreview.date != "") {
+                HStack(height: 24, spacing: Metric.space8, alignment: .top) {
+                    QuickPreviewChip(value: vm.eventQuickPreview.date, width: 108)
+                    QuickPreviewChip(value: vm.eventQuickPreview.time, width: 98)
+                    if (vm.eventQuickPreview.location != "") {
+                        QuickPreviewChip(value: vm.eventQuickPreview.location, width: 98)
+                    }
+                }
+            }
+        }
+        if (vm.eventEditingId != "" || vm.eventQuickTitleVisible) {
+            VStack(spacing: Metric.space8, alignment: .stretch) {
+                Label(text: "Title", style: .caption, selectable: false)
+                InputField(id: "event-title", text: vm.eventTitle, placeholder: vm.eventTask ? "Task title" : "Event title", width: 552,
+                           height: 22, enabled: !vm.eventSaving, accessibilityName: "Title", onEdited: vm.eventTitleEdited)
+            }
+        }
+        HStack(height: 42, spacing: Metric.space16, alignment: .top) {
+            VStack(width: 268, spacing: Metric.space8, alignment: .stretch) {
+                Label(text: vm.eventStartLabel, style: .caption, selectable: false)
+                HStack(width: 268, height: 22, spacing: Metric.space8) {
+                    EventDateField(widgetId: "event-start-date", value: vm.eventStartDate,
+                                   name: "Start date", choose: vm.openStartDatePicker)
+                    if (!vm.eventAllDay) {
+                        EventTimeField(widgetId: "event-start-time", value: vm.eventStartTime,
+                                       name: "Start time", choose: vm.openStartTimePicker)
+                    }
+                }
+            }
+            VStack(width: 268, spacing: Metric.space8, alignment: .stretch) {
+                Label(text: vm.eventEndLabel, style: .caption, selectable: false)
+                HStack(width: 268, height: 22, spacing: Metric.space8) {
+                    EventDateField(widgetId: "event-end-date", value: vm.eventEndDate,
+                                   name: "End date", choose: vm.openEndDatePicker)
+                    if (!vm.eventAllDay) {
+                        EventTimeField(widgetId: "event-end-time", value: vm.eventEndTime,
+                                       name: "End time", choose: vm.openEndTimePicker)
+                    }
+                }
+            }
+        }
+        HStack(height: 22, spacing: Metric.space8) {
+            Label(text: vm.eventZoneLabel, style: .caption, selectable: false)
+            Spacer()
+            CheckBox(id: "event-all-day", text: "All-day", checked: vm.eventAllDay, enabled: !vm.eventSaving && !vm.eventOccurrenceEditing, boxSize: 17, framePadding: 0,
+                     uncheckedColor: Color.text.body,
+                     motionEnabled: false, onToggled: vm.eventAllDayEdited)
+        }
+        VStack(width: 552, spacing: Metric.space8, alignment: .stretch) {
+            Label(text: "Calendar", style: .caption, selectable: false)
+            if (vm.useCalendarNameField) {
+                InputField(id: "event-calendar-name", text: vm.eventCalendar, placeholder: "Calendar name",
+                           width: 552, height: 22, enabled: !vm.eventSaving && !vm.eventOccurrenceEditing, accessibilityName: "Calendar", onEdited: vm.eventCalendarEdited)
+            } else {
+                ListItemSelector(id: "event-calendar", options: vm.calendarChoices, width: 552,
+                                 height: 22, enabled: !vm.eventSaving && !vm.eventOccurrenceEditing, accessibilityName: "Calendar", onCurrentIndexChanged: vm.eventCalendarChosen)
+            }
+        }
+        LabelButton(id: "event-details-toggle", text: vm.eventDetailsOpen ? "Hide details" : "Show details",
+                    width: 112, tone: .borderless, enabled: !vm.eventSaving, onClick: vm.toggleEventDetails)
+        if (vm.eventDetailsOpen) {
+            ScrollView(id: "event-details-scroll", width: 552, height: 180, showIndicator: true) {
+                VStack(width: 552, spacing: Metric.space12, alignment: .stretch) {
+                    VStack(width: 268, spacing: Metric.space8, alignment: .stretch) {
+                        Label(text: "Availability", style: .caption, selectable: false)
+                        ListItemSelector(id: "event-availability", options: vm.availabilityOptions, currentIndex: vm.availabilityIndex,
+                                         width: 268, height: 22, enabled: !vm.eventSaving && !vm.eventOccurrenceEditing && vm.eventAvailabilityEnabled, accessibilityName: "Availability", onCurrentIndexChanged: vm.eventAvailabilityChosen)
+                    }
+                    VStack(spacing: Metric.space8, alignment: .stretch) {
+                        Label(text: "Location", style: .caption, selectable: false)
+                        InputField(id: "event-location", text: vm.eventLocation, placeholder: "Location",
+                                   width: 552, height: 22, enabled: !vm.eventSaving && !vm.eventOccurrenceEditing, accessibilityName: "Location", onEdited: vm.eventLocationEdited)
+                    }
+                    VStack(spacing: Metric.space8, alignment: .stretch) {
+                        Label(text: "Tags", style: .caption, selectable: false)
+                        InputField(id: "event-tags", text: vm.eventTags, placeholder: "Separate tags with commas",
+                                   width: 552, height: 22, enabled: !vm.eventSaving && !vm.eventOccurrenceEditing && vm.eventPersonalEnabled, accessibilityName: "Tags", onEdited: vm.eventTagsEdited)
+                    }
+                    HStack(height: 42, spacing: Metric.space16, alignment: .top) {
+                        VStack(width: 268, spacing: Metric.space8, alignment: .stretch) {
+                            Label(text: "Priority (0 none, 1 highest, 9 lowest)", style: .caption, selectable: false)
+                            InputField(id: "event-priority", text: vm.eventPriority, width: 268, height: 22,
+                                       enabled: !vm.eventSaving && !vm.eventOccurrenceEditing && vm.eventPersonalEnabled,
+                                       accessibilityName: "Priority", onEdited: vm.eventPriorityEdited)
+                        }
+                        if (vm.eventTask) {
+                            VStack(width: 268, spacing: Metric.space8, alignment: .stretch) {
+                                Label(text: "Progress (0–99%)", style: .caption, selectable: false)
+                                InputField(id: "event-progress", text: vm.eventProgress, width: 268, height: 22,
+                                           enabled: !vm.eventSaving && !vm.eventOccurrenceEditing && vm.eventPersonalEnabled && vm.eventProgressEditable,
+                                           accessibilityName: "Task progress", onEdited: vm.eventProgressEdited)
+                            }
+                        }
+                    }
+                    if (vm.eventTask) {
+                        VStack(spacing: Metric.space8, alignment: .stretch) {
+                            Label(text: "Deadline (optional, date and time)", style: .caption, selectable: false)
+                            InputField(id: "event-deadline", text: vm.eventDeadline, placeholder: "YYYY-MM-DD HH:mm",
+                                       width: 552, height: 22, enabled: !vm.eventSaving && !vm.eventOccurrenceEditing && vm.eventPersonalEnabled,
+                                       accessibilityName: "Task deadline", onEdited: vm.eventDeadlineEdited)
+                        }
+                    }
+                    VStack(spacing: Metric.space8, alignment: .stretch) {
+                        Label(text: "Reference URL", style: .caption, selectable: false)
+                        InputField(id: "event-reference-url", text: vm.eventReferenceURL, placeholder: "https://",
+                                   width: 552, height: 22, enabled: !vm.eventSaving && !vm.eventOccurrenceEditing && vm.eventPersonalEnabled,
+                                   accessibilityName: "Reference URL", onEdited: vm.eventReferenceURLEdited)
+                    }
+                    if (!vm.eventPersonalEnabled) {
+                        Label(id: "event-personal-unavailable", text: "Save first to add Daymark-only details. Detailed repeat intervals are available for Daymark items.", style: .description, selectable: false)
+                    }
+                    HStack(height: 42, spacing: Metric.space16, alignment: .top) {
+                        VStack(width: 268, spacing: Metric.space8, alignment: .stretch) {
+                            Label(text: "Alert before scheduled start", style: .caption, selectable: false)
+                            ListItemSelector(id: "event-alert", options: vm.alertChoices, width: 268,
+                                             height: 22, enabled: !vm.eventSaving && !vm.eventOccurrenceEditing, accessibilityName: "Alert", onCurrentIndexChanged: vm.eventAlertChosen)
+                        }
+                        VStack(width: 268, spacing: Metric.space8, alignment: .stretch) {
+                            Label(text: "Repeat", style: .caption, selectable: false)
+                            ListItemSelector(id: "event-repeat", options: vm.repeatOptions, currentIndex: vm.repeatIndex,
+                                             width: 268, height: 22, enabled: !vm.eventSaving && !vm.eventOccurrenceEditing, accessibilityName: "Repeat", onCurrentIndexChanged: vm.eventRepeatChosen)
+                        }
+                    }
+                    if (vm.eventAlertHint != "") {
+                        Label(id: "event-alert-hint", text: vm.eventAlertHint, style: .description, selectable: false)
+                    }
+                    if (vm.repeatIndex > 0) {
+                      VStack(spacing: Metric.space8, alignment: .stretch) {
+                        HStack(height: 42, spacing: Metric.space16, alignment: .top) {
+                            VStack(width: 268, spacing: Metric.space8, alignment: .stretch) {
+                                Label(text: "Repeat every", style: .caption, selectable: false)
+                                InputField(id: "event-repeat-interval", text: vm.eventRepeatInterval, width: 268, height: 22,
+                                           enabled: !vm.eventSaving && !vm.eventOccurrenceEditing && vm.eventPersonalEnabled,
+                                           accessibilityName: "Repeat interval", onEdited: vm.eventRepeatIntervalEdited)
+                            }
+                            VStack(width: 268, spacing: Metric.space8, alignment: .stretch) {
+                                Label(text: "Occurrences (blank for no limit)", style: .caption, selectable: false)
+                                InputField(id: "event-repeat-count", text: vm.eventRepeatCount, width: 268, height: 22,
+                                           enabled: !vm.eventSaving && !vm.eventOccurrenceEditing && vm.eventPersonalEnabled,
+                                           accessibilityName: "Repeat count", onEdited: vm.eventRepeatCountEdited)
+                            }
+                        }
+                        if (vm.eventRepeatHint != "") {
+                            Label(text: vm.eventRepeatHint, style: .description, selectable: false)
+                        }
+                        if (vm.eventTask) {
+                            Label(text: "Recurring deadlines keep local time; missing clock times move forward.", style: .description, selectable: false)
+                        }
+                      }
+                    }
+                    InputField(id: "event-notes", text: vm.eventNotes, placeholder: "Notes", width: 552, height: 13,
+                               backgroundColor: Color.transparent, horizontalPadding: 0, verticalPadding: 0, enabled: !vm.eventSaving && !vm.eventOccurrenceEditing,
+                               accessibilityName: "Notes", onEdited: vm.eventNotesEdited)
+                }
+            }
+        }
+        HStack(id: "event-footer", height: 30, spacing: Metric.space8) {
+            Label(text: vm.eventCalendar, style: .caption, elideRight: true, selectable: false)
+            Spacer()
+            PushButton(id: "event-cancel", text: "Cancel", width: 72, enabled: !vm.eventSaving, onClick: vm.cancelEvent)
+            PushButton(id: "event-add", text: vm.eventModalAction, width: 88, enabled: !vm.eventSaving && !vm.eventQuickNeedsReview, tone: .primary, onClick: vm.createEvent)
+        }
+        if (vm.modalMessage != "") {
+            Label(text: vm.modalMessage, style: .description, selectable: false)
+        }
+        EventDatePicker()
+        EventTimePicker()
+    }
+    }
+}
+
+// A recurring or externally owned event is never written before its scope is confirmed.
+let TimelineMoveDialog(): View = Modal(id: "move-confirm-modal", open: vm.moveConfirmOpen,
+      accessibilityName: "Move this event only", showIcon: false, primaryText: "",
+      minWidth: 440, maxWidth: 440, preferredWidth: 440, frameMinHeight: 190,
+      frameColor: Color.surfacePanel, frameCornerRadius: Metric.radius12,
+      backdropColor: vm.quickAddBackdrop(Color.windowAlt), contentPadding: Metric.space24,
+      sectionSpacing: 0, motionEnabled: false, verticalOffset: 0, onCanceled: vm.cancelTimelineMove) {
+    VStack(width: 392, spacing: Metric.space12, alignment: .stretch) {
+        Label(text: "Move this event only?", style: .title, selectable: false)
+        Label(text: "Only this event will change.", style: .body, selectable: false)
+        Label(text: "Other events in the series stay the same.", style: .body, selectable: false)
+        InputField(id: "move-confirm-detail", text: vm.moveConfirmDetail, readOnly: true, multiline: true,
+                   wrapEnabled: true, surface: .flat, width: 392, height: 48, accessibilityName: "Proposed event time")
+        HStack(spacing: Metric.space12) {
+            Spacer()
+            PushButton(id: "cancel-timeline-move", text: "Cancel", onClick: vm.cancelTimelineMove)
+            PushButton(id: "confirm-timeline-move", text: "Move this event", tone: .primary, onClick: vm.confirmTimelineMove)
+        }
+    }
+}
+
+// Deletion is scoped to the captured local item or one recurring occurrence.
+let DeleteItemDialog(): View = Modal(id: "delete-confirm-modal", open: vm.deleteConfirmOpen,
+      accessibilityName: vm.deleteConfirmTitle, showIcon: false, primaryText: "",
+      minWidth: 440, maxWidth: 440, preferredWidth: 440, frameMinHeight: 190,
+      frameColor: Color.surfacePanel, frameCornerRadius: Metric.radius12,
+      backdropColor: vm.quickAddBackdrop(Color.windowAlt), contentPadding: Metric.space24,
+      sectionSpacing: 0, motionEnabled: false, verticalOffset: 0, onCanceled: vm.cancelDeleteSelected) {
+    VStack(width: 392, spacing: Metric.space12, alignment: .stretch) {
+        Label(text: vm.deleteConfirmTitle, style: .title, selectable: false)
+        Label(id: "delete-confirm-detail", text: vm.deleteConfirmDetail, style: .body, selectable: false)
+        Label(id: "delete-confirm-detail-secondary", text: vm.deleteConfirmDetailSecondary, style: .body, selectable: false)
+        if (vm.deleteConfirmError != "") { Label(text: vm.deleteConfirmError, style: .description, selectable: false) }
+        HStack(spacing: Metric.space12) {
+            Spacer()
+            PushButton(id: "cancel-delete-item", text: "Cancel", enabled: !vm.eventSaving, onClick: vm.cancelDeleteSelected)
+            if (vm.deleteCanChooseSeries) {
+                PushButton(id: "choose-delete-series", text: "Delete series…", onClick: vm.chooseDeleteSeries)
+            }
+            PushButton(id: "confirm-delete-item", text: vm.deleteConfirmAction, tone: .destructive, enabled: !vm.eventSaving && vm.deleteConfirmCanSubmit, onClick: vm.confirmDeleteSelected)
+        }
+    }
+}
+
+let ConnectedTaskDialog(): View = Modal(id: "connected-task-modal", open: vm.connectedTaskDialogOpen,
+      accessibilityName: vm.connectedTaskDeleting ? "Delete connected task" : "Edit task", showIcon: false, primaryText: "",
+      minWidth: 440, maxWidth: 440, preferredWidth: 440, frameMinHeight: vm.connectedTaskDeleting ? 190 : 390,
+      frameColor: Color.surfacePanel, frameCornerRadius: Metric.radius12,
+      backdropColor: vm.quickAddBackdrop(Color.windowAlt), contentPadding: Metric.space24,
+      sectionSpacing: 0, motionEnabled: false, verticalOffset: 0, onCanceled: vm.cancelConnectedTask) {
+    VStack(width: 392, spacing: Metric.space12, alignment: .stretch) {
+        Label(text: vm.connectedTaskDeleting ? "Delete connected task?" : "Edit task", style: .title, selectable: false)
+        if (vm.connectedTaskDeleting) {
+            VStack(spacing: Metric.space12, alignment: .stretch) {
+                Label(text: "This task will be removed from its connected list.", style: .body, selectable: false)
+                Label(text: vm.connectedTaskDeleteNotice, style: .body, selectable: false)
+            }
+        } else {
+            VStack(spacing: Metric.space12, alignment: .stretch) {
+                Label(text: "Title", style: .caption, selectable: false)
+                InputField(id: "connected-task-title-edit", text: vm.connectedTaskTitle, width: 392, height: 22,
+                           enabled: !vm.connectedTaskSaving, accessibilityName: "Task title", onEdited: vm.connectedTaskTitleEdited)
+                Label(text: "Notes", style: .caption, selectable: false)
+                InputField(id: "connected-task-notes-edit", text: vm.connectedTaskNotes, width: 392, height: 22,
+                           enabled: !vm.connectedTaskSaving, accessibilityName: "Task notes", onEdited: vm.connectedTaskNotesEdited)
+                Label(text: "Start", style: .caption, selectable: false)
+                InputField(id: "connected-task-start-edit", text: vm.connectedTaskStart, width: 392, height: 22,
+                           enabled: !vm.connectedTaskSaving && vm.connectedTaskStartEnabled, accessibilityName: "Task start", onEdited: vm.connectedTaskStartEdited)
+                Label(text: "Due", style: .caption, selectable: false)
+                InputField(id: "connected-task-due-edit", text: vm.connectedTaskDue, width: 392, height: 22,
+                           enabled: !vm.connectedTaskSaving, accessibilityName: "Task due", onEdited: vm.connectedTaskDueEdited)
+                Label(text: "Repeat", style: .caption, selectable: false)
+                ListItemSelector(id: "connected-task-repeat", options: vm.connectedTaskRepeatOptions, currentIndex: vm.connectedTaskRepeatIndex,
+                                 width: 392, height: 22, enabled: !vm.connectedTaskSaving && vm.connectedTaskRepeatEnabled,
+                                 accessibilityName: "Task repeat", onCurrentIndexChanged: vm.connectedTaskRepeatChosen)
+                Label(text: vm.connectedTaskScheduleNotice, style: .description, selectable: false)
+            }
+        }
+        if (vm.connectedTaskError != "") { Label(text: vm.connectedTaskError, style: .description, selectable: false) }
+        HStack(spacing: Metric.space12) {
+            Spacer()
+            PushButton(text: "Cancel", enabled: !vm.connectedTaskSaving, onClick: vm.cancelConnectedTask)
+            if (vm.connectedTaskDeleting) {
+                PushButton(id: "connected-task-confirm", text: "Delete task", tone: .destructive,
+                           enabled: !vm.connectedTaskSaving && vm.connectedTaskCanSubmit, onClick: vm.confirmConnectedTask)
+            } else {
+                PushButton(id: "connected-task-confirm", text: "Save task",
+                           enabled: !vm.connectedTaskSaving && vm.connectedTaskCanSubmit, onClick: vm.confirmConnectedTask)
+            }
+        }
+    }
+}
+
+// The personal dialog changes only Daymark-owned metadata for a connected item.
+let PersonalDetailsDialog(): View = Modal(id: "personal-details-modal", open: vm.personalDialogOpen,
+      accessibilityName: "Personal details", showIcon: false, primaryText: "",
+      minWidth: 440, maxWidth: 440, preferredWidth: 440, frameMinHeight: 454,
+      frameColor: Color.surfacePanel, frameCornerRadius: Metric.radius12,
+      backdropColor: vm.quickAddBackdrop(Color.windowAlt), contentPadding: Metric.space24,
+      sectionSpacing: 0, motionEnabled: false, verticalOffset: 0, onCanceled: vm.cancelPersonalDetails) {
+    VStack(width: 392, spacing: Metric.space8, alignment: .stretch) {
+        Label(text: "Personal details", style: .title, selectable: false)
+        Label(text: "Saved in Daymark only. Not synced to the account. Leave a field empty to use the source value.", style: .description, selectable: false)
+        Label(text: "Priority (0–9)", style: .caption, selectable: false)
+        InputField(id: "personal-priority", text: vm.personalPriority, width: 392, height: 22, accessibilityName: "Personal priority", onEdited: vm.personalPriorityEdited)
+        if (vm.personalDialogIsTask) {
+          VStack(width: 392, spacing: Metric.space8, alignment: .stretch) {
+            Label(text: "Progress (0–99)", style: .caption, selectable: false)
+            InputField(id: "personal-progress", text: vm.personalProgress, width: 392, height: 22, accessibilityName: "Personal progress", onEdited: vm.personalProgressEdited)
+            Label(text: "Deadline (ISO 8601)", style: .caption, selectable: false)
+            InputField(id: "personal-deadline", text: vm.personalDeadline, width: 392, height: 22, accessibilityName: "Personal deadline", onEdited: vm.personalDeadlineEdited)
+          }
+        }
+        Label(text: "Tags (comma separated)", style: .caption, selectable: false)
+        InputField(id: "personal-tags", text: vm.personalTags, width: 392, height: 22, accessibilityName: "Personal tags", onEdited: vm.personalTagsEdited)
+        Label(text: "Reference URL", style: .caption, selectable: false)
+        InputField(id: "personal-url", text: vm.personalURL, width: 392, height: 22, accessibilityName: "Personal reference URL", onEdited: vm.personalURLEdited)
+        if (vm.personalError != "") { Label(id: "personal-error", text: vm.personalError, style: .description, selectable: false) }
+        HStack(spacing: Metric.space12) {
+            Spacer()
+            PushButton(id: "personal-cancel", text: "Cancel", onClick: vm.cancelPersonalDetails)
+            PushButton(id: "personal-save", text: "Save details", tone: .primary, onClick: vm.savePersonalDetails)
+        }
+    }
+}
+
+ApplicationWindow(title: "Daymark", width: 1600, height: 960,
+                  minimumWidth: 1024, minimumHeight: 720, titleBarVisible: false,
+                  accent: .red, backgroundColor: Color.window) {
+    ZStack(alignment: .stretch) {
+        ZStack(id: "calendar-background", alignment: .topLeading) {
+            for (tile in vm.backgroundGrid.tiles, key: tile, id: "grain-tiles", itemWidth: 128, itemHeight: 128,
+                 columns: vm.backgroundGrid.columns, width: vm.backgroundGrid.width, height: vm.backgroundGrid.height,
+                 spacing: Metric.space0) {
+                Image(source: vm.backgroundTile, allowEmpty: true, width: 128, height: 128, preserveAspect: false)
+            }
+        }
+        EventListener(id: "calendar-viewport", width: 0, height: 0, sizeToContent: true, onSizeChanged: vm.resizeWorkspace)
+        VStack(spacing: Metric.space0, alignment: .stretch) {
+            WindowControls()
+            HStack(id: "calendar-root", flex: 1, spacing: Metric.space16, alignment: .stretch) {
+                // Accounts, calendar creation and visibility occupy the fixed leading column.
+                CalendarAccounts()
+                VStack(id: "calendar-workspace", flex: 1, spacing: Metric.space0, alignment: .stretch) {
+                    CalendarToolbar()
+                    ScrollView(id: "workspace-columns-scroll", horizontal: true, flex: 1) {
+                        HStack(id: "calendar-columns", width: vm.columnsWidth, height: vm.columnHeight, spacing: Metric.space0, alignment: .top) {
+                            // Mini month, agenda groups and the task checklist share an independent viewport.
+                            CalendarAgenda()
+                            // The day and week canvases share one scrollable 24-hour timeline. Month
+                            // and year reuse date inputs without changing the inspector's selection.
+                            CalendarCanvas()
+                            // The selected occurrence updates this inspector independently of the visible date range.
+                            CalendarInspectorPane()
+                        }
+                    }
+
+                    CreateCalendarDialog()
+
+                    // Quick add preserves the design's transparent form and owns a cancellable draft.
+                    CalendarEventDialog()
+                    TimelineMoveDialog()
+                    DeleteItemDialog()
+                    ConnectedTaskDialog()
+                    PersonalDetailsDialog()
+                }
+            }
+        }
+    }
+}.ignoreSafeArea()

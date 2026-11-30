@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "mode": "application",
+  "app": {
+    "name": "Daymark",
+    "source": ".",
+    "targets": ["Daymark"],
+    "cache": {
+      "IISDKBUILDER_ALLOW_STATIC_MODULES": "ON",
+      "IISDKBUILDER_PACKAGE": "OFF"
+    }
+  },
+  "sdkRoot": "../../../SDK",
+  "buildRoot": "build/iiSDKBuilder",
+  "projectBuildDirectory": true,
+  "configuration": "Release",
+  "jobs": 2,
+  "parallelKits": 1,
+  "timeoutSeconds": 1800
+}

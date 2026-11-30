@@ -1,0 +1,11 @@
+# Signing policy is independently testable without accessing a user's keychain.
+set(ENV{DAYMARK_SIGNING_IDENTITY} "")
+include("${CMAKE_CURRENT_LIST_DIR}/../cmake/CodeSigningOptions.cmake")
+if(NOT DAYMARK_CODESIGN_OPTIONS STREQUAL "--sign;-;--timestamp=none")
+    message(FATAL_ERROR "Development installs must use an explicitly ad-hoc signature")
+endif()
+set(ENV{DAYMARK_SIGNING_IDENTITY} "Developer ID Application: Example (TEAM)")
+include("${CMAKE_CURRENT_LIST_DIR}/../cmake/CodeSigningOptions.cmake")
+if(NOT DAYMARK_CODESIGN_OPTIONS STREQUAL "--sign;Developer ID Application: Example (TEAM);--options;runtime;--timestamp")
+    message(FATAL_ERROR "Distribution installs must use hardened runtime and a trusted timestamp")
+endif()

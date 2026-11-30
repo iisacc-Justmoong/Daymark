@@ -1,0 +1,443 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:7dcf0666c9212c1b52faeffe5531b548e76a17a9f51a174471ab9c39bbdfd149",
+  "project": {
+    "id": "urn:iisacc:project:Product%2F.Deprecated%2FDaymark",
+    "name": "Daymark",
+    "root": "Product/.Deprecated/Daymark",
+    "kind": "product"
+  },
+  "source": {
+    "path": "AGENT.md",
+    "sha256": "0d9b52b860f030fed7e68850115b264de79db24bfa6720227a0d321791454faf",
+    "bytes": 8815,
+    "line_count": 114,
+    "encoding": "utf-8",
+    "language": "en"
+  },
+  "document": {
+    "title": "Daymark agent guidance",
+    "role": "instructions",
+    "authority": "markdown_source"
+  },
+  "blocks": [
+    {
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# Daymark agent guidance\n",
+      "level": 1,
+      "title": "Daymark agent guidance",
+      "id": "b000001"
+    },
+    {
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n",
+      "id": "b000002"
+    },
+    {
+      "id": "b000003",
+      "kind": "paragraph",
+      "raw": "**Lifecycle: Deprecated (2026-11-30).** Daymark has been discontinued. Preserve\nthe archived source, history, local data, credentials and backups. Do not resume\ndevelopment, build, reinstall or distribution unless the user explicitly requests\nit. The existing build directory retains paths from the former project location.\n",
+      "start_line": 3,
+      "end_line": 6
+    },
+    {
+      "id": "b000004",
+      "kind": "blank",
+      "raw": "\n",
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 8,
+      "end_line": 97,
+      "raw": "The product is named Daymark. It is intended for standalone distribution and\nmust not require iisacc account or license checks. Use the Figma provider-selection\nscreen and LVUI/iiGUI. External authentication and credential storage belong to\nthe host integration; never synthesize authentication or put tokens in calendar\nmetadata. Run provider I/O on an application worker and publish results on the\nUI thread only for the still-current CalendarSession. External snapshots are published only after the current account confirms a write;\nread-only calendars cannot be edited. New events and tasks are written only to their selected account.\nConnected task snapshots remain separate account/list data; conditional mutations must retain their captured provider version. Provider registration remains unfinished; never report authorization as successful\nuntil the provider identity and calendar snapshot have loaded. Browser refresh tokens\nuse the OS credential store; explicit sign-out clears them. The product accepts\nexternal accounts through direct iCloud and Outlook connections, and on macOS\nthrough the system calendar source explicitly selected for Google. The Google route\nmust not use Daymark's Google OAuth credentials or device Reminders. Never infer that\nan EventKit source belongs to Google from its name; persist only a user-selected\nsource identifier, and do not substitute another source if it disappears. Present\nthe Daymark-owned durable calendars as Daymark, not as a connected\naccount; they remain editable and usable without OAuth or any external account.\nDo not create a Daymark calendar automatically at startup, while opening an\nevent or task, or while finding free time. Hide the empty Daymark sidebar group;\npreserve existing calendars and let people create one explicitly in Preferences.\nThe mini-month must fit all 42 dates without scrolling at supported window sizes.\nGoogle and Outlook remain visible. Google requires the macOS account, calendar\npermission and an explicit source selection; Outlook explains a missing direct OAuth\nclient. Never report an unconnected account as connected. Re-read the Outlook runtime\nregistration on each attempt; a verification flag must not prevent a configured client\nfrom being tried. Classify provider failures without\nexposing credentials or untrusted response descriptions.\nPreferences → Advanced → Privacy and updates opens the selected iisacc Privacy\nPolicy through the injected browser opener, even without calendar access. Keep\nthe policy link and its errors within Preferences.\nKeep launch failures and the policy URL visible in Preferences for retry or copying.\nThe agent can open the same durable Daymark store as the GUI via\n`calendar.open_daymark`; `calendar.open_local` remains an explicitly separate\nephemeral session. Never expose connected account snapshots as durable local\nitems. Poll durable changes without displacing an open draft, and reject stale\nedits. Connected task date and recurrence edits must preserve unsupported fields\nand confirm series scope.\nAccount refreshes run on the worker, coalesce per account and reject retired results.\nFree-time candidates include busy events from hidden calendars, wait for all connected\naccount snapshots, never cover event controls and are never presented as reservations. Keep date, selection and the\nvisible timeline when compacting or reopening auxiliary panels.\nQuick add starts with one title or description input, schedule and destination;\nretain optional detail values while folded. Explain failed quick parsing inline and\nnever reuse its previous schedule until the user corrects or explicitly accepts the title.\nWeek drag previews and drops share `calendarPlanDrag`; show the snapped destination\nor the reason a drop is unavailable without mutating the original. Confirm the\nsingle-occurrence scope before moving a local recurring event or any connected\nevent, whose provider may not expose recurrence. Cancel and reject a stale\nconfirmation if the event, calendar, permission or account session changed.\nShow a separate receipt for the confirmed account and calendar (or actual task list),\nnot for pending or failed writes; clear an earlier receipt for a new draft or event move.\nPreferences is a separate LVUI window borrowing the existing account view model.\nIts persistent sidebar uses LVUI MenuItem controls and LVUI catalog icons;\nderive selection from the open page, including programmatic account navigation.\nThe Accounts sidebar `+` must navigate to its account chooser, including when\nPreferences is already open on a different page; it must never create a calendar.\nIn Preferences → Accounts, show provider choices directly without a separate\nAdd account button. Opening the page alone must not start selection; the main\nsidebar `+` may explicitly open it. Start authentication only after a provider\nis chosen, and keep the choices available after cancellation or completion.\nThe chooser and sign-out remain in Preferences. Keep in-progress connection input\nand existing calendars intact when navigating or when a window cannot be opened.\nThe main window hides the system title bar; keep its accessible Preferences icon\nopposite the native or client window controls and preserve window dragging.\nThere is no onboarding modal. Start the persistent local workspace when the app\nopens and expose account connection only in Preferences. Restore saved provider\nsessions without replacing the active local workspace or in-progress local work.\nNever overlay the date on the macOS Dock icon, regardless of a stored icon-date\npreference. Preserve the saved value and the independent badge and menu-bar\nindicators; Windows may still offer its supported icon-date setting.\nSigning out of connected accounts must preserve local calendars, events, settings,\nand the current calendar selection; a storage failure remains visible and retryable.\niCloud CalDAV is a separate explicit internet connection using the user's Apple\nAccount and app-specific password. Never route it through EventKit, expose its\nsecret in logs or metadata, or send it outside validated iCloud HTTPS origins.\nOnly verified principals may be restored. Direct iCloud calendars are read-only\nuntil safe writes and task support are implemented; never imply those work.\nKeep builds in `build/` and pair human documentation with agent JSON. The\nagent-document schema recognizes workspace-docs and codex-document-projection\nprovenance; each projection must reconstruct the exact Markdown source.\nThe product manages personal calendars: do not offer invitation creation or\navailability sharing. Preserve previously stored participant data. New local\ndetails include priority, tags, a reference URL, task progress, a deadline and recurrence\ninterval/count. Existing connected events and tasks can have separately keyed,\nDaymark-only priority, tags and URL overrides; connected tasks may also have a\npersonal progress and deadline. Explicitly label these values as local and never\nsend them to the provider. Detailed connected-series recurrence and personal\nfields in the initial connected-item creation form remain unavailable; never\npretend they were saved or modify a provider series without its own API contract.\nThe agent currently has no connected-item override interface.\n",
+      "id": "b000005"
+    },
+    {
+      "kind": "blank",
+      "start_line": 98,
+      "end_line": 98,
+      "raw": "\n",
+      "id": "b000006"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 99,
+      "end_line": 108,
+      "raw": "ICS file transfer targets a Daymark calendar, validates a complete bounded file\nbefore importing, and commits imported items as one create-only transaction.\nRefuse duplicate UIDs and unsupported properties, recurrence overrides, custom\ntime-zone rules or date-only task deadlines rather than losing data. Export uses\nthe same bounded codec, never overwrites a destination, and retains a stable\nlocal `ics.uid` on exported items. Generated UIDs may be committed before file\npublication; a failed file write may therefore leave only that internal metadata.\nDaymark-specific task details are represented by `X-DAYMARK-*` properties and\nmay be ignored by other applications. File parsing and serialization use the\ninjected application worker; stale or cancelled results must not be published.\n",
+      "id": "b000007"
+    },
+    {
+      "kind": "blank",
+      "start_line": 109,
+      "end_line": 109,
+      "raw": "\n",
+      "id": "b000008"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 110,
+      "end_line": 114,
+      "raw": "Internet account discovery is an explicit agent request using an injected OS\nreader. Treat the deprecated macOS Accounts result as potentially incomplete;\nnever interpret an unavailable result as an empty list or infer an EventKit\nsource match. Return protected account descriptions and usernames only when the\nOS grants access. Do not read credentials, connect accounts, or persist results.\n",
+      "id": "b000009"
+    }
+  ],
+  "outline": [
+    {
+      "block_id": "b000001",
+      "parent_id": null,
+      "level": 1,
+      "title": "Daymark agent guidance",
+      "anchor": "daymark-agent-guidance",
+      "start_line": 1
+    }
+  ],
+  "indexes": {
+    "directive_candidates": [
+      {
+        "block_id": "b000003",
+        "line": 3,
+        "text": "**Lifecycle: Deprecated (2026-11-30).** Daymark has been discontinued. Preserve",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000003",
+        "line": 4,
+        "text": "the archived source, history, local data, credentials and backups. Do not resume",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000003",
+        "line": 5,
+        "text": "development, build, reinstall or distribution unless the user explicitly requests",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 9,
+        "text": "must not require iisacc account or license checks. Use the Figma provider-selection",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 11,
+        "text": "the host integration; never synthesize authentication or put tokens in calendar",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 13,
+        "text": "UI thread only for the still-current CalendarSession. External snapshots are published only after the current account confirms a write;",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 14,
+        "text": "read-only calendars cannot be edited. New events and tasks are written only to their selected account.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 15,
+        "text": "Connected task snapshots remain separate account/list data; conditional mutations must retain their captured provider version. Provider registration remains unfinished; never report authorization as successful",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 20,
+        "text": "must not use Daymark's Google OAuth credentials or device Reminders. Never infer that",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 21,
+        "text": "an EventKit source belongs to Google from its name; persist only a user-selected",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 22,
+        "text": "source identifier, and do not substitute another source if it disappears. Present",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 25,
+        "text": "Do not create a Daymark calendar automatically at startup, while opening an",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 27,
+        "text": "preserve existing calendars and let people create one explicitly in Preferences.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 28,
+        "text": "The mini-month must fit all 42 dates without scrolling at supported window sizes.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 31,
+        "text": "client. Never report an unconnected account as connected. Re-read the Outlook runtime",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 32,
+        "text": "registration on each attempt; a verification flag must not prevent a configured client",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 41,
+        "text": "ephemeral session. Never expose connected account snapshots as durable local",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 43,
+        "text": "edits. Connected task date and recurrence edits must preserve unsupported fields",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 47,
+        "text": "account snapshots, never cover event controls and are never presented as reservations. Keep date, selection and the",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 51,
+        "text": "never reuse its previous schedule until the user corrects or explicitly accepts the title.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 62,
+        "text": "The Accounts sidebar `+` must navigate to its account chooser, including when",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 63,
+        "text": "Preferences is already open on a different page; it must never create a calendar.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 65,
+        "text": "Add account button. Opening the page alone must not start selection; the main",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 66,
+        "text": "sidebar `+` may explicitly open it. Start authentication only after a provider",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 69,
+        "text": "and existing calendars intact when navigating or when a window cannot be opened.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 71,
+        "text": "opposite the native or client window controls and preserve window dragging.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 73,
+        "text": "opens and expose account connection only in Preferences. Restore saved provider",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 75,
+        "text": "Never overlay the date on the macOS Dock icon, regardless of a stored icon-date",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 76,
+        "text": "preference. Preserve the saved value and the independent badge and menu-bar",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 78,
+        "text": "Signing out of connected accounts must preserve local calendars, events, settings,",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 81,
+        "text": "Account and app-specific password. Never route it through EventKit, expose its",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 83,
+        "text": "Only verified principals may be restored. Direct iCloud calendars are read-only",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 84,
+        "text": "until safe writes and task support are implemented; never imply those work.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 87,
+        "text": "provenance; each projection must reconstruct the exact Markdown source.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 88,
+        "text": "The product manages personal calendars: do not offer invitation creation or",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 89,
+        "text": "availability sharing. Preserve previously stored participant data. New local",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 92,
+        "text": "Daymark-only priority, tags and URL overrides; connected tasks may also have a",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 93,
+        "text": "personal progress and deadline. Explicitly label these values as local and never",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000005",
+        "line": 95,
+        "text": "fields in the initial connected-item creation form remain unavailable; never",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000007",
+        "line": 100,
+        "text": "before importing, and commits imported items as one create-only transaction.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000007",
+        "line": 102,
+        "text": "time-zone rules or date-only task deadlines rather than losing data. Export uses",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000007",
+        "line": 103,
+        "text": "the same bounded codec, never overwrites a destination, and retains a stable",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000007",
+        "line": 105,
+        "text": "publication; a failed file write may therefore leave only that internal metadata.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000007",
+        "line": 108,
+        "text": "injected application worker; stale or cancelled results must not be published.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000009",
+        "line": 112,
+        "text": "never interpret an unavailable result as an empty list or infer an EventKit",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000009",
+        "line": 113,
+        "text": "source match. Return protected account descriptions and usernames only when the",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000009",
+        "line": 114,
+        "text": "OS grants access. Do not read credentials, connect accounts, or persist results.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      }
+    ],
+    "commands": [],
+    "links": [],
+    "tables": []
+  },
+  "provenance": {
+    "generator": "codex-document-projection",
+    "version": "1.0.0",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}

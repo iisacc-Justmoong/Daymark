@@ -1,0 +1,13 @@
+/build/
+/resources/.state/
+/resources/.t/
+/resources/dependencies/
+!/resources/Daymark.rc
+/resources/tests/*
+!/resources/tests/oauth-clients.json
+.DS_Store
+__pycache__/
+*.py[cod]
+*.sqlite
+*.sqlite-*
+*.daymark

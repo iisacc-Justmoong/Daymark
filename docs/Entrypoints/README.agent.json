@@ -1,0 +1,705 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:843a2bf7c79e755c1604a0179ecd4d5f3e03b9c45901cbce31a2013b57a08bc3",
+  "project": {
+    "id": "urn:iisacc:project:Product%2F.Deprecated%2FDaymark",
+    "name": "Daymark",
+    "root": "Product/.Deprecated/Daymark",
+    "kind": "product"
+  },
+  "source": {
+    "path": "README.md",
+    "sha256": "12c57346960ae4c453d6abc7a9f3b727a95c35c5f0ab435041bbfa946a09bc50",
+    "bytes": 26510,
+    "line_count": 379,
+    "encoding": "utf-8",
+    "language": "en"
+  },
+  "document": {
+    "title": "Daymark",
+    "role": "overview",
+    "authority": "markdown_source"
+  },
+  "blocks": [
+    {
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# Daymark\n",
+      "level": 1,
+      "title": "Daymark",
+      "id": "b000001"
+    },
+    {
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n",
+      "id": "b000002"
+    },
+    {
+      "id": "b000003",
+      "kind": "paragraph",
+      "raw": "**Status: Deprecated (2026-11-30).** Daymark has been discontinued and its\nproject is retained here for historical reference. Existing installations,\nlocal calendar data, account authorizations, and backups are not removed by\nthis classification. The preserved build directory was generated at its former\nlocation and may require reconfiguration if the project is explicitly resumed.\n",
+      "start_line": 3,
+      "end_line": 7
+    },
+    {
+      "id": "b000004",
+      "kind": "blank",
+      "raw": "\n",
+      "start_line": 8,
+      "end_line": 8
+    },
+    {
+      "id": "b000005",
+      "kind": "paragraph",
+      "raw": "This public archive is a historical source snapshot. Generated SDK dependencies,\nlocal data, credentials, backups, and test scratch files are not included. The\n`resources/native` link points to the original iiGUI workspace layout; a standalone\nclone requires suitable external iiSDK packages and font resources, and has not\nbeen independently built or validated. No repository license grants reuse of the\nDaymark-owned source. TinyXML-2 has its own included license in\n`App/ThirdParty/tinyxml2/LICENSE.txt`.\n",
+      "start_line": 9,
+      "end_line": 15
+    },
+    {
+      "id": "b000006",
+      "kind": "blank",
+      "raw": "\n",
+      "start_line": 16,
+      "end_line": 16
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 17,
+      "end_line": 30,
+      "raw": "Daymark is a native desktop application built with LVUI, iiGUI and iiCalendarIntegration.\nThe Figma-based workspace has day, week, month and year views, calendar\nvisibility, a grouped agenda, task completion, and an event inspector. Quick add\naccepts a title or prefills a draft from an English weekday and time range. The\ncompact form keeps the schedule and destination visible while availability,\nlocation, alerts, repeat rules, priority, tags, a reference URL and notes stay under Details. Tasks also carry progress. Unrecognized\nschedule text is explained beneath the input and cannot silently reuse an old time.\nAfter a confirmed save, a receipt identifies the account and calendar, or the\nactual task list for a connected task. Manual entry and all-day events remain available.\nAn all-day editor shows the final included date; the storage and agent APIs keep\ntheir exclusive end-date convention. If the selected event or account changes\nwhile an edit is open, the draft stays open and the save is rejected.\nDirect Microsoft event changes also require a provider version; if it is\nmissing, Daymark reports that the edit cannot be safely saved.\n",
+      "id": "b000007"
+    },
+    {
+      "kind": "blank",
+      "start_line": 31,
+      "end_line": 31,
+      "raw": "\n",
+      "id": "b000008"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 32,
+      "end_line": 50,
+      "raw": "For local items, Details stores priority (0 to 9), tags and an HTTP(S) reference\nURL. Tasks can have a deadline with a date and time, independent of their\nscheduled interval; unfinished tasks can also record 0 to 99 percent progress. Repeating local\nitems can specify an interval and occurrence count. Completion remains a separate\naction. Alerts are relative to the scheduled start, including for tasks with a\nseparate deadline. Untouched existing details and complex recurrence rules are preserved.\nReopening a completed local task restores its prior partial progress.\nEditing other fields also preserves every existing alert; choosing a different\nalert replaces them with the newly selected single alert.\nRecurring deadlines preserve the local time and day offset in the item's time\nzone. A nonexistent local time moves forward; an ambiguous time uses the earlier\ninstant, while the original occurrence retains its exact saved deadline.\nAn unfinished task remains visible after its deadline. For a repeating task,\nthe oldest visible overdue occurrence remains actionable; completing it exposes\nthe next one. Recurrence expansion retains the SDK's bounded scan limit.\nBefore converting a task to an event, reopen it if completed, clear its deadline\nand set any remaining progress to zero.\nThese extra fields are currently unavailable for connected items, and a draft\ncontaining them cannot be sent to a connected calendar without resolving them.\n",
+      "id": "b000009"
+    },
+    {
+      "kind": "blank",
+      "start_line": 51,
+      "end_line": 51,
+      "raw": "\n",
+      "id": "b000010"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 52,
+      "end_line": 64,
+      "raw": "The Accounts sidebar groups calendars under their account and controls each\ncalendar's visibility. Its `+` opens Preferences → Accounts with the account\nchooser ready; it does not create a calendar. A fresh workspace has no default\nDaymark calendar or empty Daymark heading. To create a Daymark calendar, use\nPreferences → Calendars & Lists; the sidebar shows the group once a local\ncalendar exists. Existing local calendars and their items are preserved. The main window hides the system title bar and\nkeeps a settings icon opposite the window controls. Settings → Preferences and\nCommand-comma on macOS or Control-comma on Windows are also available in the\nlocal workspace.\nThe Preferences sidebar uses LVUI menu items with icons. Its selection follows\nthe open page, including when another part of the app opens Accounts directly.\nAccounts shows its provider choices directly. Choosing a provider starts the\nconnection; cancelling or completing it leaves the choices available.\n",
+      "id": "b000011"
+    },
+    {
+      "kind": "blank",
+      "start_line": 65,
+      "end_line": 65,
+      "raw": "\n",
+      "id": "b000012"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 66,
+      "end_line": 78,
+      "raw": "Preferences also controls the start of the week, rolling or aligned week view,\nthe number of visible days and month rows, workday hours, the number of hours\nvisible in the timeline, ISO or custom first-week numbering, past-day dimming, event text size,\nmulti-day placement, the upcoming-list range, event end times and task\nvisibility. Timed multi-day items remain timed when placed in the all-day area.\nChanges apply to\nthe open calendar and persist with its local workspace. The mini calendar and\ndate picker retain six weeks. All six rows of the mini calendar fit without\nscrolling. Hidden tasks still block availability and retain\ntheir reminders. Daymark uses LVUI's dark appearance; there is no light mode.\nCustom week numbering starts with the displayed week containing the selected\nannual date and follows the selected first weekday; February 29 is excluded so\nthe rule works every year.\n",
+      "id": "b000013"
+    },
+    {
+      "kind": "blank",
+      "start_line": 79,
+      "end_line": 79,
+      "raw": "\n",
+      "id": "b000014"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 80,
+      "end_line": 87,
+      "raw": "The macOS Dock uses the original app icon without a date, even if an older\nworkspace has the icon-date setting enabled. The macOS menu bar shows the date\nand the current or next visible timed event, with optional\nremaining time and a separate action for a local reference link or a provider-designated link. Its Dock\nbadge counts visible events that have not ended today. Windows can display the\ndate on the app icon and provides a taskbar badge and tray actions; the event and remaining time\nappear in the tray tooltip. Windows does not show taskbar overlays in its small\nicon mode. Indicators refresh with time and preferences and retire on close.\n",
+      "id": "b000015"
+    },
+    {
+      "kind": "blank",
+      "start_line": 88,
+      "end_line": 88,
+      "raw": "\n",
+      "id": "b000016"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 89,
+      "end_line": 113,
+      "raw": "Identical events can optionally appear as one item when their occurrence times,\ntitle, complete location and all-day type match. The item shows the number of\ncopies; its details let the user select a specific source before editing. Each\nedit affects only that source, and dragging a combined item is disabled.\nTasks, different occurrences, source events and reminders remain independent.\nHistorical invitation responses no longer hide items in the personal calendar;\ntheir original source data is retained.\nItems can be hidden locally and revealed with the corresponding view preference.\nRecurring events use the selected occurrence; connected tasks retain their\naccount and list identity. Hidden items still contribute to reminders and\navailability, and restoring preferences keeps the user's hidden-item records.\nAn event can also carry an explicitly entered local emoji or symbol badge.\nTurning badge display off retains the stored value, and recurring occurrences\nand matching event copies keep their own badges.\nThe inspector can delete a local event or task after confirmation. For a\nrecurring local event or task, the user can remove only the selected occurrence or\nexplicitly confirm deletion of its series. Previously detached edited or\ncompleted items remain when a series is deleted. A writable connected event can\nbe deleted as one occurrence after a separate confirmation. The provider may\nsend cancellation notices to attendees.\nCompleting a recurring task in the calendar affects the selected occurrence;\nthe remaining series keeps its own completion state and reminders. Editing a\nrecurring task's details applies to its remaining series; detached occurrences\nstay separate. A hidden\noccurrence must first be unhidden before its completion can be changed.\n",
+      "id": "b000017"
+    },
+    {
+      "kind": "blank",
+      "start_line": 114,
+      "end_line": 114,
+      "raw": "\n",
+      "id": "b000018"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 115,
+      "end_line": 139,
+      "raw": "New-item defaults include a writable calendar, an explicitly chosen local or\nconnected task list, and an event duration. A missing saved destination is not\nsilently replaced. Optionally return to today only after a new item is confirmed.\nTasks can be grouped by their actual calendar or account and list identities;\nconnected tasks are ordered by their provider dates, with undated tasks last.\nThe display time zone can be searched and overridden without changing saved\nevent times or an already-open draft. Signing out and restoring defaults ask for\nconfirmation; restoring defaults preserves accounts and calendar data.\nOne additional searchable time zone can be shown beside day and week timelines.\nIts labels use the explicitly selected date, include date changes and offsets,\nand leave ambiguous or missing primary wall-clock hours unresolved. Favorite\ntime zones can be managed independently and shown in event details, using the\nselected occurrence's actual start and end and their respective UTC offsets.\nAll-day dates are not converted into invented clock times.\nWeekend days can be chosen independently of the first weekday; the selected\ndays are highlighted in calendar headers and dates using LVUI colors.\nPreferences can create a local calendar with an LVUI color. Read-only connected\ncalendar details show the provider's name and color and its connected account;\nthey close if that source disappears.\nCalendar sets can be created, selected, edited and removed locally, with\nseparate calendar and task-list members and set-specific default destinations.\nSelecting a set filters the view without removing its sources or their reminders;\nfree-time searches still check all calendars. An unavailable source keeps its\nidentity. Time-based activation works while Daymark is running; location-based\nactivation is not yet available.\n",
+      "id": "b000019"
+    },
+    {
+      "kind": "blank",
+      "start_line": 140,
+      "end_line": 140,
+      "raw": "\n",
+      "id": "b000020"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 141,
+      "end_line": 145,
+      "raw": "Location maps are off until enabled. On macOS, the selected event's location\nis sent to MapKit only while its detail panel is open; the returned place and\nmap data sources are displayed with the preview. Changing the selection,\nclosing the panel or disabling the option cancels the active request. Other\nplatforms report maps as unavailable. The real map service has not been tested.\n",
+      "id": "b000021"
+    },
+    {
+      "kind": "blank",
+      "start_line": 146,
+      "end_line": 146,
+      "raw": "\n",
+      "id": "b000022"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 147,
+      "end_line": 153,
+      "raw": "Weather forecasts and weather-specific device-location access are not part of\nDaymark. Existing workspaces can retain unused legacy weather records; new\nworkspaces do not create them. Event-location map previews remain available\nindependently and do not request the device's current location.\nThe Figma design also contains settings that are not yet implemented, including\nlocation-based calendar-set activation, mirroring and alert defaults. Daymark\ndoes not offer a sharing service or create availability links.\n",
+      "id": "b000023"
+    },
+    {
+      "kind": "blank",
+      "start_line": 154,
+      "end_line": 154,
+      "raw": "\n",
+      "id": "b000024"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 155,
+      "end_line": 163,
+      "raw": "The weekly timeline keeps its space when the window narrows. Calendars, agenda\nand details can be opened as needed; selecting an event opens its details in a\ncompact window. The details panel exposes the full event title in a scrollable,\nread-only field. **Find 90 min** highlights representative future slots across\nall connected and local calendars, including hidden calendars. Candidates stay\nwithin a single local day and do not enumerate every possible start time. It waits for\nconnected calendar refreshes and opens a 90-minute draft with a writable calendar\nselector when a candidate is chosen. A candidate is not a reservation; another\nperson or service can still change an account after the refresh.\n",
+      "id": "b000025"
+    },
+    {
+      "kind": "blank",
+      "start_line": 164,
+      "end_line": 164,
+      "raw": "\n",
+      "id": "b000026"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 165,
+      "end_line": 238,
+      "raw": "Daymark opens its persistent workspace at startup without an onboarding modal or\nan account requirement. It does not create a calendar automatically, including\nwhen an event, task or free-time search is requested. If no destination exists,\ncreate a local calendar in Preferences or connect an account before adding items.\nExisting local calendars appear under Daymark, not as a connected account in\nPreferences, and their events and tasks work without a network connection.\nIn Preferences → Accounts, connect Google on macOS by first adding the account\nin System Settings → Internet Accounts and enabling Calendars. Allow Daymark full\ncalendar access, then choose the Google account's source from the displayed list.\nThe list may include other accounts; Daymark cannot determine the provider from the\nsource name. The selected calendar events sync through macOS. Google Tasks and\nmacOS Reminders are not part of this connection. iCloud and Outlook retain their\nexisting direct connections; Outlook needs a registered OAuth client. Failed or cancelled\nconnections and sign-out preserve Daymark calendars, existing events and drafts.\nA draft aimed at a disconnected account stays open with an explanation and cannot\nsilently save to a different calendar.\nThe calendar opens on the current date and uses the saved display preferences.\nThe existing iisacc Privacy Policy is available from Preferences → Advanced →\nPrivacy and updates. The link does not require calendar permission or an account;\nif a browser cannot be opened, Daymark displays the URL there. Preferences can be\nopened without granting calendar access.\nPreferences → Accounts also offers a direct iCloud Calendar connection using an\nApple Account and an app-specific password. It contacts iCloud over HTTPS without\nrequesting macOS calendar access, and stores the credential in the OS vault.\n[Apple's app-specific password instructions](https://support.apple.com/en-us/102654)\nexplain the required two-factor authentication and how to generate a password.\nThis direct CalDAV connection currently displays calendars and events read-only;\nevent creation, editing, deletion, event alerts and iCloud Reminders are not\nsupported on it.\nIts WebDAV XML parser includes unmodified TinyXML-2 11.0.0 under the license in\n`App/ThirdParty/tinyxml2/LICENSE.txt`.\nThe existing protected credential adapter supports macOS and Windows; other\nplatforms fail the connection when a protected store is unavailable.\nDirect Outlook sign-in uses the system browser, a loopback callback and PKCE when\nthe matching registered client is configured. The provider's actual\nauthorization and calendar response determine whether a connection succeeds.\nBrowser refresh credentials use the OS secure store and restore the same account after restart; writable external events support title and time changes for one occurrence;\nnew events go to the selected calendar and new tasks to the selected account's\ndefault task list where it can be identified.\nExternal tasks\ndo not retain calendar availability. Connected tasks with a verified list and\nprovider version support completion, reopening, title and notes editing, and\nconfirmed deletion. Microsoft task editing also supports start and due dates and\nsimple daily, weekly, monthly or yearly recurrence. A recurrence edit\naffects the series; complex existing rules remain unchanged unless replaced.\nCompletion and deletion of connected recurring tasks remain unavailable, as do\nmutations when the provider supplies no version.\nMicrosoft tasks with non-plain-text notes are read-only to preserve their contents.\nMicrosoft To Do date changes require a time and time zone.\nDaymark does not create or send invitations. Existing attendee metadata is retained\nin its source, and deleting an already shared connected event may cause that\nprovider to send a cancellation. Microsoft OAuth registration is distribution-specific;\nthe currently configured build does not include a Microsoft client. The macOS\nGoogle system-calendar route does not use Daymark's Google Cloud registration.\nmacOS schedules up to the next 64 supported alerts within one year with the OS;\npermission, system settings and the last synchronized provider snapshot apply.\nWhile Daymark runs, the plan is refreshed every five minutes. The OS handles\nalready scheduled alerts while Daymark is closed; later remote changes cannot\nbe fetched and alerts beyond the 64-item plan cannot be scheduled until the app\nruns again. Other platforms report scheduling as unsupported.\nWhen Daymark is in the foreground, it asks macOS to show the alert as a banner\nand in Notification Center, subject to system settings.\nDaymark calendars persist on the device and can be opened by both the GUI and\nthe agent. Connected account snapshots are not exposed through the agent.\nFor the direct Outlook connection, the distributor can embed a registered Microsoft\npublic client ID with `DAYMARK_MICROSOFT_CLIENT_ID`. Developers can supply a\n`microsoft.client_id` in `~/Library/Application Support/Daymark/oauth.json` on\nmacOS, `%APPDATA%/Daymark/oauth.json` on Windows, or the XDG configuration\ndirectory on Linux; `DAYMARK_OAUTH_CONFIG` selects another file. Environment\nsettings take precedence. The public-client registration must permit the intended\naccount audience, `http://localhost/callback`, and the required calendar and task\npermissions. Organizational consent may still be required. The legacy Google\nOAuth code remains available to non-product test hosts, but the Daymark Google\nconnection neither loads its client configuration nor restores its old tokens.\n",
+      "id": "b000027"
+    },
+    {
+      "kind": "blank",
+      "start_line": 239,
+      "end_line": 239,
+      "raw": "\n",
+      "id": "b000028"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 240,
+      "end_line": 243,
+      "raw": "`DaymarkAgent --mcp-stdio` provides `calendar.open_daymark` for the GUI's durable\nDaymark workspace and `calendar.open_local` for a separate ephemeral session.\nThe Python `CalendarClient` defaults to the durable workspace; supplying an\n`owner` selects an ephemeral session. On macOS, the installed client is a ZIP:\n",
+      "id": "b000029"
+    },
+    {
+      "kind": "blank",
+      "start_line": 244,
+      "end_line": 244,
+      "raw": "\n",
+      "id": "b000030"
+    },
+    {
+      "kind": "fenced_code",
+      "start_line": 245,
+      "end_line": 249,
+      "raw": "```python\nimport sys\nsys.path.insert(0, \"/Applications/Daymark.app/Contents/Resources/python/calendar_client.zip\")\nfrom calendar_client import CalendarClient\n```\n",
+      "language": "python",
+      "code": "import sys\nsys.path.insert(0, \"/Applications/Daymark.app/Contents/Resources/python/calendar_client.zip\")\nfrom calendar_client import CalendarClient\n",
+      "closed": true,
+      "id": "b000031"
+    },
+    {
+      "kind": "blank",
+      "start_line": 250,
+      "end_line": 250,
+      "raw": "\n",
+      "id": "b000032"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 251,
+      "end_line": 312,
+      "raw": "The ZIP prevents Python bytecode caches from being written into the signed app.\n`event.delete` and Python's `delete_event()` delete a local item, one explicitly\nidentified recurring occurrence, or a series with `scope=\"series\"` in that\nselected workspace. Detached events remain when their source series is removed.\nFor recurring tasks, `task.set_completed` and Python's `set_task_completed()`\naccept `occurrenceStart` / `occurrence_start` for a single occurrence. Without\nthat argument the agent updates the task source, including its series.\nThe agent's `preferences.view.get` and `preferences.view.set` tools and the Python\nclient's matching methods control the selected workspace's view settings. The GUI\nrefreshes durable external edits after open drafts and confirmations are closed.\nMonth projections include week numbers.\nThe `calendar_set.*` tools and Python's `list_calendar_sets()` manage sets for\nthe selected workspace, including local-calendar task lists. A caller supplies\nthe instant when evaluating a time rule.\n`calendar.find_free_time` and `CalendarClient.find_free_time` search only that\nselected Daymark workspace, not accounts connected in the graphical application.\nConnected events and tasks can have Daymark-only personal details, including\npriority, tags and a reference URL; connected tasks additionally have personal\nprogress and a deadline. Open **Personal details** from a selected connected\nevent or a connected task row. These overrides are stored in the Daymark\nworkspace and included in its backup, never written to the provider or synced\nto another device. Read-only provider items can have local overrides. Detailed\nrepeat rules for connected series and personal fields while initially creating\na connected item are not yet supported; edit a saved item's personal details\nseparately. The agent does not expose connected-item overrides.\nPreferences → Calendars & Lists permits Daymark calendar rename and confirmed\ndeletion. Deletion checks the confirmed item revisions and removes the calendar's\nitems and local set/default references atomically. The agenda search covers\nDaymark events and tasks and currently loaded connected calendar events; it does\nnot fetch a provider's full history. Matching ignores ASCII letter case and uses\nexact UTF-8 matching for other characters. Results are limited to 200.\nThe same Preferences page creates a `.daymark` backup and can restore one after\nconfirmation. A backup includes Daymark calendars, items, sets and preferences;\nit does not contain connected-account credentials or the providers' source data.\nChoose a new filename: an existing file is never overwritten. Restore validates a\nprivate snapshot against the current workspace schema and rejects a workspace\nchanged since confirmation. It replaces local data in a single transaction.\nThe agent's `calendar.backup` and Python's `backup(path)` provide the same export;\nthey do not restore data. A filesystem that cannot create hard links cannot be\nused as a backup destination. Backups made by an incompatible schema are rejected.\nIf an older workspace contains the retired weather table, restore leaves the\ncurrent table untouched; the removed weather feature is not re-enabled.\nPreferences → Calendars & Lists also imports and exports `.ics` files for a\nselected Daymark calendar. Import validates the whole file and shows an item\ncount before confirmation; duplicate UIDs or a failed write leave the calendar\nunchanged. Export refuses to overwrite a file and retains item UIDs across later\nexports. The supported subset includes events, tasks with timed deadlines,\nall-day ranges, IANA time zones with equivalent VTIMEZONE rules, supported\ndaily/weekly/monthly/yearly recurrence, exception and additional dates, and\ndisplay alarms. Custom time zones, date-only task deadlines, recurrence\noverrides (`RECURRENCE-ID`) and unrepresentable properties are rejected with\nan error; connected calendars are not offered as export destinations.\nDaymark-specific task end times, exact timestamps and linked-work names use\n`X-DAYMARK-*` properties; other calendar apps may ignore those extensions.\nAn export may assign persistent internal ICS UIDs before publishing the file;\nif writing the file fails, those invisible identities can remain in the workspace.\nThe `calendar.ics.preview`, `calendar.ics.import` and `calendar.ics.export`\nagent tools and Python `preview_ics`, `import_ics` and `export_ics` methods use\nthe same validation. A filesystem without hard-link support cannot be used as\nan export destination.\nSee the [specification](docs/Specification.md) and [validation](docs/Validation.md)\nfor the API, build prerequisites and verification details.\n",
+      "id": "b000033"
+    },
+    {
+      "kind": "blank",
+      "start_line": 313,
+      "end_line": 313,
+      "raw": "\n",
+      "id": "b000034"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 314,
+      "end_line": 338,
+      "raw": "Version 0.3.0 provides a macOS app bundle containing its native libraries,\nfonts, `DaymarkAgent` and Python client. Use the iiSDKBuilder executable with\n`build --manifest iiSDKBuilder.json --platform host`; the manifest reuses\n`build/` and explicitly permits the static iiGUI and painter libraries currently\nprovided by this workspace. Build the test targets in `build/` and run CTest.\nFor distribution, run `cmake --install build --prefix <empty-directory-under-resources>` and move the staged\n`Daymark.app` to `/Applications`. Set `DAYMARK_SIGNING_IDENTITY` when staging to\nuse Developer ID, hardened runtime and a timestamp; notarization is separate.\nThe macOS bundle icon is generated from the retained `resources/Daymark.png`\nartwork: `DaymarkIconGenerator` adds transparent padding and rounded corners to\nevery iconset size, and `iconutil` builds the ICNS before the app is signed.\n`resources/Daymark.icns` is a compatibility snapshot; the build regenerates its\nown icon from the PNG. `Daymark.IconShape` checks the iconset and bundled ICNS.\nThis source requires iiCalendarIntegration 0.3.0 or later. Its `RemoteCalendar`\nlayout changed, so rebuild native consumers with the same SDK before replacing\nany installed shared library. For this development build, the matching SDK is\nstaged in `resources/dependencies/iiCalendarIntegration` and selected through\n`iiCalendarIntegration_DIR`; the generated stage is excluded from version control.\nThe year view also requires an iiGUI build whose `maximum_canvas_overlays` is\nat least 1024. This workspace stages the matching iiGUI build in\n`resources/dependencies/iiGUI-personal-repair` and selects its package through\n`iiGUI_DIR`; an older SDK is rejected at compile time.\nThe iiCalendarIntegration library used by this workspace was built with a\nmacOS 27.2 minimum; compatibility with older macOS releases requires suitable\nSDK builds and has not been verified.\n",
+      "id": "b000035"
+    },
+    {
+      "kind": "blank",
+      "start_line": 339,
+      "end_line": 339,
+      "raw": "\n",
+      "id": "b000036"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 340,
+      "end_line": 347,
+      "raw": "Existing events can be moved in the week view, including all-day events. While\ndragging, an outline and status identify the destination and the 15-minute\nsnapped time, or explain why a drop is unavailable. Recurring local events\nrequire confirmation that only the selected occurrence changes. All connected\nevents use the same confirmation because some device sources do not reliably\nidentify recurring events. Read-only calendars are labeled. External changes\nare displayed only after the provider confirms the write; an uncertain result\nshould be checked in that account before retrying.\n",
+      "id": "b000037"
+    },
+    {
+      "kind": "blank",
+      "start_line": 348,
+      "end_line": 348,
+      "raw": "\n",
+      "id": "b000038"
+    },
+    {
+      "kind": "heading",
+      "start_line": 349,
+      "end_line": 349,
+      "raw": "## Internet account metadata\n",
+      "level": 2,
+      "title": "Internet account metadata",
+      "id": "b000039"
+    },
+    {
+      "kind": "blank",
+      "start_line": 350,
+      "end_line": 350,
+      "raw": "\n",
+      "id": "b000040"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 351,
+      "end_line": 355,
+      "raw": "The Daymark agent exposes `system.internet_accounts.list`, and the Python client\nprovides `CalendarClient.list_internet_accounts()`. An explicit request returns\nthe account identifiers and types that macOS exposes through its Accounts API.\nNames and usernames are returned only if the operating system grants access to\nthose properties. Missing values are `null`; credentials are never read.\n",
+      "id": "b000041"
+    },
+    {
+      "kind": "blank",
+      "start_line": 356,
+      "end_line": 356,
+      "raw": "\n",
+      "id": "b000042"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 357,
+      "end_line": 363,
+      "raw": "Apple has deprecated this API and does not provide a completeness guarantee.\nThe response therefore reports `scope: \"os_visible\"` and `complete: false`;\nit may omit accounts or include records outside the Internet Accounts settings.\nAn empty list is not proof that the Mac has no other Internet Accounts. An\nunavailable store and unsupported platforms return an error. This read does not\nconnect an account, select an EventKit source, or access calendar events; the\nPreferences account chooser remains the route for connecting a calendar.\n",
+      "id": "b000043"
+    },
+    {
+      "kind": "blank",
+      "start_line": 364,
+      "end_line": 364,
+      "raw": "\n",
+      "id": "b000044"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 365,
+      "end_line": 367,
+      "raw": "Each entry in `accounts` has `identifier`, `typeIdentifier`, `accessGranted`,\n`displayName` and `username` fields. The two protected fields are `null` when\naccess was not granted; the result is an uncached point-in-time snapshot.\n",
+      "id": "b000045"
+    },
+    {
+      "kind": "blank",
+      "start_line": 368,
+      "end_line": 368,
+      "raw": "\n",
+      "id": "b000046"
+    },
+    {
+      "kind": "heading",
+      "start_line": 369,
+      "end_line": 369,
+      "raw": "## Direct account synchronization\n",
+      "level": 2,
+      "title": "Direct account synchronization",
+      "id": "b000047"
+    },
+    {
+      "kind": "blank",
+      "start_line": 370,
+      "end_line": 370,
+      "raw": "\n",
+      "id": "b000048"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 371,
+      "end_line": 379,
+      "raw": "Daymark uses macOS system calendars for the selected Google source and connects\nother supported accounts from the user's device without a Daymark sync server. While the app runs it refreshes each\naccount every five minutes and requests a date range when it is not yet loaded.\nAfter a failed read, the previous confirmed snapshot stays visible and automatic\nretries for that account wait five minutes. Reopening free-time search is an\nexplicit retry; other accounts can continue refreshing independently.\nThe Google system-calendar connection does not send requests using Daymark's Google\nCloud project or consume that project's API quota. The operating system and Google\ncontrol their own synchronization, availability and any applicable limits.\n",
+      "id": "b000049"
+    }
+  ],
+  "outline": [
+    {
+      "block_id": "b000001",
+      "parent_id": null,
+      "level": 1,
+      "title": "Daymark",
+      "anchor": "daymark",
+      "start_line": 1
+    },
+    {
+      "block_id": "b000039",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "Internet account metadata",
+      "anchor": "internet-account-metadata",
+      "start_line": 349
+    },
+    {
+      "block_id": "b000047",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "Direct account synchronization",
+      "anchor": "direct-account-synchronization",
+      "start_line": 369
+    }
+  ],
+  "indexes": {
+    "directive_candidates": [
+      {
+        "block_id": "b000007",
+        "line": 29,
+        "text": "Direct Microsoft event changes also require a provider version; if it is",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000015",
+        "line": 86,
+        "text": "appear in the tray tooltip. Windows does not show taskbar overlays in its small",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000017",
+        "line": 92,
+        "text": "edit affects only that source, and dragging a combined item is disabled.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000017",
+        "line": 104,
+        "text": "recurring local event or task, the user can remove only the selected occurrence or",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000017",
+        "line": 113,
+        "text": "occurrence must first be unhidden before its completion can be changed.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000019",
+        "line": 117,
+        "text": "silently replaced. Optionally return to today only after a new item is confirmed.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000019",
+        "line": 131,
+        "text": "Preferences can create a local calendar with an LVUI color. Read-only connected",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000021",
+        "line": 142,
+        "text": "is sent to MapKit only while its detail panel is open; the returned place and",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000023",
+        "line": 149,
+        "text": "workspaces do not create them. Event-location map previews remain available",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000023",
+        "line": 150,
+        "text": "independently and do not request the device's current location.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000025",
+        "line": 158,
+        "text": "read-only field. **Find 90 min** highlights representative future slots across",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000025",
+        "line": 160,
+        "text": "within a single local day and do not enumerate every possible start time. It waits for",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000027",
+        "line": 179,
+        "text": "A draft aimed at a disconnected account stays open with an explanation and cannot",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000027",
+        "line": 183,
+        "text": "Privacy and updates. The link does not require calendar permission or an account;",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000027",
+        "line": 184,
+        "text": "if a browser cannot be opened, Daymark displays the URL there. Preferences can be",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000027",
+        "line": 190,
+        "text": "explain the required two-factor authentication and how to generate a password.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000027",
+        "line": 191,
+        "text": "This direct CalDAV connection currently displays calendars and events read-only;",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000027",
+        "line": 205,
+        "text": "do not retain calendar availability. Connected tasks with a verified list and",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000027",
+        "line": 212,
+        "text": "Microsoft tasks with non-plain-text notes are read-only to preserve their contents.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000027",
+        "line": 213,
+        "text": "Microsoft To Do date changes require a time and time zone.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000027",
+        "line": 214,
+        "text": "Daymark does not create or send invitations. Existing attendee metadata is retained",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000027",
+        "line": 222,
+        "text": "already scheduled alerts while Daymark is closed; later remote changes cannot",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000027",
+        "line": 223,
+        "text": "be fetched and alerts beyond the 64-item plan cannot be scheduled until the app",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000027",
+        "line": 234,
+        "text": "settings take precedence. The public-client registration must permit the intended",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000033",
+        "line": 265,
+        "text": "`calendar.find_free_time` and `CalendarClient.find_free_time` search only that",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000033",
+        "line": 267,
+        "text": "Connected events and tasks can have Daymark-only personal details, including",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000033",
+        "line": 271,
+        "text": "workspace and included in its backup, never written to the provider or synced",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000033",
+        "line": 272,
+        "text": "to another device. Read-only provider items can have local overrides. Detailed",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000033",
+        "line": 285,
+        "text": "Choose a new filename: an existing file is never overwritten. Restore validates a",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000033",
+        "line": 289,
+        "text": "they do not restore data. A filesystem that cannot create hard links cannot be",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000033",
+        "line": 300,
+        "text": "display alarms. Custom time zones, date-only task deadlines, recurrence",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000037",
+        "line": 343,
+        "text": "require confirmation that only the selected occurrence changes. All connected",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000037",
+        "line": 344,
+        "text": "events use the same confirmation because some device sources do not reliably",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000037",
+        "line": 345,
+        "text": "identify recurring events. Read-only calendars are labeled. External changes",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000037",
+        "line": 346,
+        "text": "are displayed only after the provider confirms the write; an uncertain result",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000037",
+        "line": 347,
+        "text": "should be checked in that account before retrying.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000041",
+        "line": 354,
+        "text": "Names and usernames are returned only if the operating system grants access to",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000041",
+        "line": 355,
+        "text": "those properties. Missing values are `null`; credentials are never read.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      }
+    ],
+    "commands": [],
+    "links": [
+      {
+        "block_id": "b000027",
+        "label": "Apple's app-specific password instructions",
+        "target": "https://support.apple.com/en-us/102654",
+        "kind": "external",
+        "line": 189
+      },
+      {
+        "block_id": "b000033",
+        "label": "specification",
+        "target": "docs/Specification.md",
+        "kind": "relative",
+        "line": 311
+      },
+      {
+        "block_id": "b000033",
+        "label": "validation",
+        "target": "docs/Validation.md",
+        "kind": "relative",
+        "line": 311
+      }
+    ],
+    "tables": []
+  },
+  "provenance": {
+    "generator": "codex-document-projection",
+    "version": "1.0.0",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}

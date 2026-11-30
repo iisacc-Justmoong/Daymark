@@ -1,0 +1,680 @@
+import vm PreferencesViewModel
+
+// The native preferences window shares the active calendar's persisted view state.
+ApplicationWindow(title: "Preferences", width: 920, height: 640,
+                  minimumWidth: 640, minimumHeight: 480, accent: .red, backgroundColor: Color.window) {
+    ZStack(alignment: .stretch) {
+        ZStack(id: "preferences-background", alignment: .topLeading) {
+            for (tile in vm.backgroundGrid.tiles, key: tile, id: "preferences-grain-tiles", itemWidth: 128, itemHeight: 128,
+                 columns: vm.backgroundGrid.columns, width: vm.backgroundGrid.width, height: vm.backgroundGrid.height,
+                 spacing: Metric.space0) {
+                Image(source: vm.backgroundTile, allowEmpty: true, width: 128, height: 128, preserveAspect: false)
+            }
+        }
+        EventListener(id: "preferences-viewport", width: 0, height: 0, sizeToContent: true, onSizeChanged: vm.resizeWindow)
+        VStack(padding: Metric.space24, spacing: Metric.space16, alignment: .stretch) {
+            Label(id: "preference-title", text: "Preferences", style: .header, selectable: false)
+            HStack(spacing: Metric.space16, alignment: .top, flex: 1) {
+                VStack(id: "preference-navigation-menu", width: 144, spacing: Metric.space2, alignment: .leading) {
+                    MenuItem(id: "preference-general", label: "General", iconName: "settings", itemWidth: 140,
+                             hasChildItems: false, showChevron: false, state: vm.navigationMenuState(vm.showGeneral), onClick: vm.openGeneral)
+                    MenuItem(id: "preference-appearance", label: "Appearance", iconName: "color-palette", itemWidth: 140,
+                             hasChildItems: false, showChevron: false, state: vm.navigationMenuState(vm.showAppearance), onClick: vm.openAppearance)
+                    MenuItem(id: "preference-events-tasks", label: "Events & Tasks", iconName: "generalcheckmark", itemWidth: 140,
+                             hasChildItems: false, showChevron: false, state: vm.navigationMenuState(vm.showEventsTasks), onClick: vm.openEventsTasks)
+                    MenuItem(id: "preference-accounts", label: "Accounts", iconName: "user", itemWidth: 140,
+                             hasChildItems: false, showChevron: false, state: vm.navigationMenuState(vm.showAccounts), onClick: vm.openAccounts)
+                    MenuItem(id: "preference-calendars-lists", label: "Calendars & Lists", iconName: "grid", itemWidth: 140,
+                             hasChildItems: false, showChevron: false, state: vm.navigationMenuState(vm.showCalendars), onClick: vm.openCalendars)
+                    MenuItem(id: "preference-availability", label: "Availability", iconName: "panel-delay-clock", itemWidth: 140,
+                             hasChildItems: false, showChevron: false, state: vm.navigationMenuState(vm.showAvailability), onClick: vm.openAvailability)
+                    MenuItem(id: "preference-advanced", label: "Advanced", iconName: "preferences", itemWidth: 140,
+                             hasChildItems: false, showChevron: false, state: vm.navigationMenuState(vm.showAdvanced), onClick: vm.openAdvanced)
+                }
+                ScrollView(id: "preferences-scroll", width: vm.contentWidth, height: vm.contentHeight, showIndicator: true) {
+                    VStack(width: vm.contentWidth, spacing: Metric.space16, alignment: .leading) {
+                        if (vm.showGeneral) {
+                          if (!vm.showGeneralCalendar) {
+                          VStack(width: vm.contentWidth, spacing: Metric.space16, alignment: .leading) {
+                            Label(text: "General", style: .header, selectable: false)
+                            Label(text: "New items", style: .description, selectable: false)
+                            if (vm.hasActiveCalendarSet) {
+                                Label(id: "preference-set-default-notice", text: "An active calendar set can override these default destinations.", style: .description, selectable: false)
+                            }
+                            HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                Label(text: "Default calendar", style: .body, flex: 1, selectable: false)
+                                ListItemSelector(id: "preference-default-calendar", options: vm.defaultCalendarChoices,
+                                                 width: 170, height: 22, accessibilityName: "Default calendar", onCurrentIndexChanged: vm.chooseDefaultCalendar)
+                            }
+                            HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                Label(text: "Default task list", style: .body, flex: 1, selectable: false)
+                                PushButton(id: "preference-default-task-list", text: vm.defaultTaskListLabel, width: 170,
+                                           accessibilityName: "Default task list", onClick: vm.openDefaultTaskList)
+                            }
+                            HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                Label(text: "Default event duration", style: .body, flex: 1, selectable: false)
+                                ListItemSelector(id: "preference-event-duration", options: vm.eventDurations, currentIndex: vm.eventDurationIndex,
+                                                 width: 170, height: 22, accessibilityName: "Default event duration", onCurrentIndexChanged: vm.chooseEventDuration)
+                            }
+                            if (!vm.hasWritableCalendar) {
+                              VStack(spacing: Metric.space8, alignment: .leading) {
+                                Label(id: "preference-no-writable", text: "No writable destination is available.", style: .description, selectable: false)
+                                HStack(spacing: Metric.space8) {
+                                    PushButton(id: "preference-create-local-calendar", text: vm.serverAccountsOnly ? "Create Daymark calendar" : "Create local calendar", onClick: vm.createLocalCalendar)
+                                    PushButton(id: "preference-add-account-general", text: "Add account", onClick: vm.addAccountFromDefaults)
+                                }
+                              }
+                            }
+                            Label(id: "preference-defaults-error", text: vm.preferenceError, style: .description, selectable: false)
+                            LabelButton(id: "preference-calendar-view", text: "Calendar view", tone: .borderless, onClick: vm.openGeneralCalendar)
+                          }
+                          } else {
+                          VStack(width: vm.contentWidth, spacing: Metric.space16, alignment: .leading) {
+                            Label(text: "General", style: .header, selectable: false)
+                            LabelButton(id: "preference-general-back", text: "Back", tone: .borderless, onClick: vm.openGeneralDefaults)
+                            Label(text: "Calendar view", style: .description, selectable: false)
+                            HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                Label(text: "Start week on", style: .body, flex: 1, selectable: false)
+                                ListItemSelector(id: "preference-week-start", options: vm.weekStarts, currentIndex: vm.weekStartIndex,
+                                                 width: 170, height: 22, accessibilityName: "Start week on", onCurrentIndexChanged: vm.chooseWeekStart)
+                            }
+                            HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                Label(text: "Start week view on", style: .body, flex: 1, selectable: false)
+                                ListItemSelector(id: "preference-week-start-mode", options: vm.weekStartModes, currentIndex: vm.weekStartModeIndex,
+                                                 width: 170, height: 22, accessibilityName: "Start week view on", onCurrentIndexChanged: vm.chooseWeekStartMode)
+                            }
+                            HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                Label(text: "Days in week view", style: .body, flex: 1, selectable: false)
+                                ListItemSelector(id: "preference-week-days", options: vm.weekDayCounts, currentIndex: vm.weekDayCountIndex,
+                                                 width: 170, height: 22, accessibilityName: "Days in week view", onCurrentIndexChanged: vm.chooseWeekDays)
+                            }
+                            HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                Label(text: "Weeks in month view", style: .body, flex: 1, selectable: false)
+                                ListItemSelector(id: "preference-month-weeks", options: vm.monthWeekCounts, currentIndex: vm.monthWeekCountIndex,
+                                                 width: 170, height: 22, accessibilityName: "Weeks in month view", onCurrentIndexChanged: vm.chooseMonthWeeks)
+                            }
+                            HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                Label(text: "Day starts at", style: .body, flex: 1, selectable: false)
+                                ListItemSelector(id: "preference-day-start", options: vm.startHours, currentIndex: vm.dayStartIndex,
+                                                 width: 170, height: 22, accessibilityName: "Day starts at", onCurrentIndexChanged: vm.chooseDayStart)
+                            }
+                            HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                Label(text: "Day ends at", style: .body, flex: 1, selectable: false)
+                                ListItemSelector(id: "preference-day-end", options: vm.endHours, currentIndex: vm.dayEndIndex,
+                                                 width: 170, height: 22, accessibilityName: "Day ends at", onCurrentIndexChanged: vm.chooseDayEnd)
+                            }
+                            HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                Label(text: "Hours visible at a time", style: .body, flex: 1, selectable: false)
+                                ListItemSelector(id: "preference-visible-hours", options: vm.visibleHourCounts, currentIndex: vm.visibleHoursIndex,
+                                                 width: 170, height: 22, accessibilityName: "Hours visible at a time", onCurrentIndexChanged: vm.chooseVisibleHours)
+                            }
+                            Label(id: "preference-general-error", text: vm.preferenceError, style: .description, selectable: false)
+                          }
+                          }
+                        }
+                        if (vm.showAppearance) {
+                          if (!vm.showAppearanceIndicators) {
+                          VStack(width: vm.contentWidth, spacing: Metric.space16, alignment: .leading) {
+                            Label(text: "Appearance", style: .header, selectable: false)
+                            Label(text: "Daymark uses dark appearance.", style: .description, selectable: false)
+                            HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                Label(text: "Calendar text size", style: .body, flex: 1, selectable: false)
+                                ListItemSelector(id: "preference-appearance-text-size", options: vm.eventTextSizes, currentIndex: vm.eventTextSizeIndex,
+                                                 width: 170, height: 22, accessibilityName: "Calendar text size", onCurrentIndexChanged: vm.chooseEventTextSize)
+                            }
+                            CheckBox(id: "preference-appearance-week-numbers", text: "Show week numbers", checked: vm.showWeekNumbersChoice,
+                                     boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.showCalendarWeekNumbers)
+                            CheckBox(id: "preference-appearance-icon-date", text: "Show date on app icon", checked: vm.iconDateChoice && vm.indicatorDateSupported, enabled: vm.indicatorDateSupported,
+                                     boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.showIconDate)
+                            LabelButton(id: "preference-indicator-options", text: "Menu bar and tray", tone: .borderless, onClick: vm.openIndicatorOptions)
+                            if (!vm.indicatorDateSupported) { Label(text: "App icon date is unavailable on this platform.", style: .description, selectable: false) }
+                            Label(id: "preference-appearance-error", text: vm.preferenceError, style: .description, selectable: false)
+                          }
+                          } else {
+                          VStack(width: vm.contentWidth, spacing: Metric.space8, alignment: .leading) {
+                            Label(text: "Appearance", style: .header, selectable: false)
+                            LabelButton(id: "preference-indicator-back", text: "Back", tone: .borderless, onClick: vm.closeIndicatorOptions)
+                            Label(text: "Menu bar / system tray", style: .description, selectable: false)
+                            CheckBox(id: "preference-status-visible", text: "Show Daymark icon", checked: vm.statusVisibleChoice,
+                                     enabled: vm.indicatorStatusSupported, boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.showStatusIcon)
+                            if (!vm.indicatorStatusSupported) { Label(text: "System tray is unavailable on this platform.", style: .description, selectable: false) }
+                            Label(text: "Icon displays: Date", style: .body, selectable: false)
+                            CheckBox(id: "preference-status-upcoming", text: "Show upcoming item", checked: vm.statusUpcomingChoice,
+                                     enabled: vm.indicatorTextSupported && vm.statusVisibleChoice, boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.showStatusUpcoming)
+                            CheckBox(id: "preference-status-remaining", text: "Show remaining time", checked: vm.statusRemainingChoice,
+                                     enabled: vm.indicatorTextSupported && vm.statusVisibleChoice && vm.statusUpcomingChoice, boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.showStatusRemaining)
+                            if (vm.indicatorTextInTooltip) { Label(id: "preference-indicator-tooltip", text: "Upcoming items and remaining time appear in the tray tooltip. Small taskbar icons do not show badges.", style: .description, selectable: false) }
+                            CheckBox(id: "preference-status-conference", text: "Show event link action", checked: vm.statusConferenceChoice,
+                                     enabled: vm.indicatorActionSupported && vm.statusVisibleChoice, boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.showStatusConference)
+                            HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                Label(text: "App icon badge", style: .body, flex: 1, selectable: false)
+                                ListItemSelector(id: "preference-indicator-badge", options: vm.indicatorBadgeChoices, currentIndex: vm.indicatorBadgeIndex,
+                                                 enabled: vm.indicatorBadgeSupported, width: 170, height: 22, accessibilityName: "App icon badge", onCurrentIndexChanged: vm.chooseIndicatorBadge)
+                            }
+                            if (!vm.indicatorBadgeSupported) { Label(id: "preference-indicator-badge-unavailable", text: "App icon badge is unavailable on this platform.", style: .description, selectable: false) }
+                            Label(id: "preference-indicator-status", text: vm.indicatorStatus, style: .description, selectable: false)
+                            Label(id: "preference-indicator-error", text: vm.preferenceError, style: .description, selectable: false)
+                          }
+                          }
+                        }
+                        if (vm.showEventsTasks) {
+                          if (!vm.showWeekNumberOptions) {
+                          VStack(width: vm.contentWidth, spacing: Metric.space8, alignment: .leading) {
+                            Label(text: "Events & Tasks", style: .header, selectable: false)
+                            Label(text: "Display", style: .description, selectable: false)
+                            HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                Label(text: "Upcoming list shows", style: .body, flex: 1, selectable: false)
+                                ListItemSelector(id: "preference-agenda-range", options: vm.agendaRanges, currentIndex: vm.agendaRangeIndex,
+                                                 width: 170, height: 22, accessibilityName: "Upcoming list range", onCurrentIndexChanged: vm.chooseAgendaRange)
+                            }
+                            HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                Label(text: "Event text size", style: .body, flex: 1, selectable: false)
+                                ListItemSelector(id: "preference-event-text-size", options: vm.eventTextSizes, currentIndex: vm.eventTextSizeIndex,
+                                                 width: 170, height: 22, accessibilityName: "Event text size", onCurrentIndexChanged: vm.chooseEventTextSize)
+                            }
+                            CheckBox(id: "preference-show-end", text: "Show event end times in the list", checked: vm.showEndChoice,
+                                     boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.showEventEndTimes)
+                            HStack(width: 400, spacing: Metric.space8) {
+                                CheckBox(id: "preference-week-numbers", text: "Show week numbers in month view", checked: vm.showWeekNumbersChoice,
+                                         boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.showCalendarWeekNumbers)
+                                LabelButton(id: "preference-week-number-options", text: "Options", tone: .borderless, onClick: vm.openWeekNumberOptions)
+                            }
+                            CheckBox(id: "preference-dim-past", text: "Dim items on previous days", checked: vm.dimPastChoice,
+                                     boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.dimPastDays)
+                            CheckBox(id: "preference-multiday-all-day", text: "Show multi-day events in the all-day area", checked: vm.multiDayChoice,
+                                     boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.showMultiDayInAllDayArea)
+                            CheckBox(id: "preference-go-today-after-add", text: "Go to today after adding items", checked: vm.goTodayChoice,
+                                     boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.goTodayAfterAdding)
+                            CheckBox(id: "preference-show-tasks", text: "Show tasks in calendar views", checked: vm.showTasksChoice,
+                                     boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.showTasksInCalendar)
+                            CheckBox(id: "preference-show-completed", text: "Show completed tasks", checked: vm.showCompletedChoice,
+                                     boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.showCompletedTasks)
+                            Label(text: "Sort tasks by: Due date", style: .body, selectable: false)
+                            CheckBox(id: "preference-organize-tasks", text: "Organize tasks by list", checked: vm.organizeTasksChoice,
+                                     boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.organizeTasks)
+                            CheckBox(id: "preference-combine-events", text: "Combine identical events", checked: vm.combineIdenticalChoice,
+                                     boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.combineIdenticalEvents)
+                            CheckBox(id: "preference-show-hidden", text: "Show hidden items", checked: vm.showHiddenChoice,
+                                     boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.showHiddenItems)
+                            CheckBox(id: "preference-show-emoji", text: "Show emoji badges", checked: vm.showEmojiChoice,
+                                     boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.showEmojiBadges)
+                            CheckBox(id: "preference-show-maps", text: "Show maps for locations", checked: vm.showMapsChoice,
+                                     enabled: vm.locationMapsSupported, boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.showLocationMaps)
+                            Label(text: "Events remain visible when the account's response cannot be verified.", style: .description, selectable: false)
+                            Label(id: "preference-events-error", text: vm.preferenceError, style: .description, selectable: false)
+                          }
+                          } else {
+                          VStack(width: vm.contentWidth, spacing: Metric.space16, alignment: .leading) {
+                            Label(text: "Events & Tasks", style: .header, selectable: false)
+                            LabelButton(id: "preference-week-number-back", text: "Back", tone: .borderless, onClick: vm.openEventsTasks)
+                            Label(text: "Week numbers", style: .description, selectable: false)
+                            CheckBox(id: "preference-week-number-show", text: "Show calendar week numbers", checked: vm.showWeekNumbersChoice,
+                                     boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.showCalendarWeekNumbers)
+                            HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                Label(text: "First week begins", style: .body, flex: 1, selectable: false)
+                                ListItemSelector(id: "preference-week-number-rule", options: vm.weekNumberRules, currentIndex: vm.weekNumberRuleIndex,
+                                                 width: 170, height: 22, accessibilityName: "First week numbering", onCurrentIndexChanged: vm.chooseWeekNumberRule)
+                            }
+                            HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                Label(text: "Custom start date", style: .body, flex: 1, selectable: false)
+                                ListItemSelector(id: "preference-week-number-date", options: vm.customWeekDates, currentIndex: vm.customWeekDateIndex,
+                                                 enabled: vm.weekNumberRuleIndex == 1, width: 170, height: 22,
+                                                 accessibilityName: "Custom first-week date", onCurrentIndexChanged: vm.chooseCustomWeekDate)
+                            }
+                            Label(id: "preference-week-number-error", text: vm.preferenceError, style: .description, selectable: false)
+                          }
+                          }
+                        }
+                        if (vm.showAccounts) {
+                          VStack(width: vm.contentWidth, spacing: Metric.space16, alignment: .leading) {
+                            Label(text: "Accounts", style: .header, selectable: false)
+                            VStack(width: vm.contentWidth, spacing: Metric.space8, alignment: .leading) {
+                                for (item in vm.sidebarRows, key: item.id, id: "preference-account-list", spacing: Metric.space8) {
+                                    if (item.account && (!vm.serverAccountsOnly || item.id != "account:")) {
+                                        ListItem(id: "preference-account", type: .Mini, label: item.name, width: 170, height: 17,
+                                                 accessibilityName: item.name, showLeadingIcon: false, interactive: false)
+                                    }
+                                }
+                            }
+                            if (vm.deviceSourcePickerOpen) {
+                                VStack(id: "preference-device-selection", width: vm.contentWidth, spacing: Metric.space8, alignment: .leading) {
+                                    Label(text: vm.deviceSourcePrompt, style: .description, selectable: false)
+                                    Label(text: "Other accounts and subscriptions may also appear.", style: .description, selectable: false)
+                                    for (source in vm.deviceSources, key: source.id, id: "preference-device-list", spacing: Metric.space8) {
+                                        VStack(width: vm.contentWidth, spacing: Metric.space4, alignment: .leading) {
+                                            PushButton(id: "preference-device-source", text: source.name, accessibilityName: source.name,
+                                                       width: 400, onClick: callback(vm.deviceSourceAction(source.id)))
+                                            InputField(id: "preference-device-id", text: source.identity, readOnly: true, width: 400, height: 22,
+                                                       accessibilityName: "Source identifier")
+                                            Label(text: source.calendarSummary, style: .description, selectable: false)
+                                            InputField(id: "preference-device-calendars", text: source.calendarNames, readOnly: true, multiline: true,
+                                                       wrapEnabled: true, width: 400, height: 48, accessibilityName: "Calendars in this source")
+                                        }
+                                    }
+                                    LabelButton(id: "preference-device-back", text: "Back", tone: .borderless, onClick: vm.cancelDeviceSourceSelection)
+                                    Label(id: "preference-device-help", text: "Missing? Add it in Internet Accounts and enable Calendars.", style: .description, selectable: false)
+                                    Label(text: vm.status, style: .description, selectable: false)
+                                }
+                            } else if (vm.accountPickerOpen && vm.iCloudFormOpen) {
+                                VStack(id: "preference-icloud-form", width: vm.contentWidth, spacing: Metric.space8, alignment: .leading) {
+                                    Label(text: "Connect directly to iCloud Calendar", style: .description, selectable: false)
+                                    Label(text: "Use your Apple Account and an app-specific password from account.apple.com.", style: .description, selectable: false)
+                                    Label(text: "Direct iCloud calendars are read-only; reminders and event alerts are not imported.", style: .description, selectable: false)
+                                    InputField(id: "preference-icloud-account", text: vm.iCloudAccount, placeholder: "Apple Account email", width: 300, height: 28,
+                                               accessibilityName: "Apple Account email", onEdited: vm.iCloudAccountEdited)
+                                    InputField(id: "preference-icloud-password", text: vm.iCloudPassword, placeholder: "App-specific password", width: 300, height: 28,
+                                               password: true, accessibilityName: "App-specific password", onEdited: vm.iCloudPasswordEdited)
+                                    PushButton(id: "preference-icloud-submit", text: "Connect iCloud", width: 160, tone: .primary, onClick: vm.submitICloud)
+                                    LabelButton(id: "preference-icloud-back", text: "Back", tone: .borderless, onClick: vm.cancelICloudForm)
+                                    Label(id: "preference-icloud-status", text: vm.status, style: .description, selectable: false)
+                                }
+                            } else {
+                                VStack(id: "preference-account-picker", width: vm.contentWidth, spacing: Metric.space8, alignment: .leading) {
+                                    Label(text: "Choose how to add a calendar account", style: .description, selectable: false)
+                                    if (!vm.serverAccountsOnly && vm.deviceAvailable) {
+                                        PushButton(id: "preference-connect-device", text: "Use calendars on this Mac", width: 250, tone: .primary, onClick: vm.connectDevice)
+                                    }
+                                    if (vm.iCloudDirectAvailable) {
+                                        PushButton(id: "preference-connect-icloud", text: "Connect directly to iCloud", width: 250, onClick: vm.openICloudForm)
+                                    }
+                                    if (vm.deviceAccessNeedsSettings) {
+                                        VStack(width: 250, spacing: Metric.space8, alignment: .leading) {
+                                            PushButton(id: "preference-open-calendar-settings", text: "Open Calendar Privacy Settings", width: 250, onClick: vm.openCalendarSettings)
+                                            if (vm.serverAccountsOnly) {
+                                                PushButton(id: "preference-retry-google", text: "Try again", width: 100, onClick: vm.connectGoogle)
+                                            } else {
+                                                PushButton(id: "preference-retry-device", text: "Try again", width: 100, onClick: vm.connectDevice)
+                                            }
+                                        }
+                                    }
+                                    if (vm.serverAccountsOnly || vm.googleDirectAvailable) {
+                                        PushButton(id: "preference-connect-google", text: vm.serverAccountsOnly ? "Connect Google calendar on this Mac" : "Sign in directly with Google", width: 280, onClick: vm.connectGoogle)
+                                    }
+                                    if (vm.serverAccountsOnly || vm.outlookDirectAvailable) {
+                                        PushButton(id: "preference-connect-outlook", text: "Sign in directly with Outlook", width: 250, onClick: vm.connectOutlook)
+                                    }
+                                    if (vm.accountPickerOpen) {
+                                        LabelButton(id: "preference-cancel-account", text: "Cancel", width: 57, tone: .borderless, onClick: vm.cancelAccountPicker)
+                                    }
+                                    Label(id: "preference-status", text: vm.status, style: .description, selectable: false)
+                                }
+                            }
+                            if (vm.localActive) {
+                                PushButton(id: "preference-sign-out", text: vm.serverAccountsOnly && !vm.hasConnectedAccounts ? "Clear saved connections" : "Sign out", onClick: vm.signOut)
+                            }
+                          }
+                        }
+                        if (vm.showCalendars) {
+                          VStack(width: vm.contentWidth, spacing: Metric.space16, alignment: .leading) {
+                            Label(text: "Calendars & Lists", style: .header, selectable: false)
+                            if (vm.calendarSetScheduleOpen) {
+                              VStack(width: vm.contentWidth, spacing: Metric.space12, alignment: .leading) {
+                                Label(text: "Automatic activation", style: .description, selectable: false)
+                                Label(id: "preference-set-schedule-name", text: vm.scheduleSetName, style: .body, selectable: false)
+                                CheckBox(id: "preference-set-schedule-enabled", text: "Automatically activate by time", checked: vm.scheduleEnabledChoice,
+                                         boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.scheduleEnabled)
+                                HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                    Label(text: "Days", style: .body, flex: 1, selectable: false)
+                                    ListItemSelector(id: "preference-set-schedule-days", options: vm.scheduleDayLabels, currentIndex: vm.scheduleDaysIndex,
+                                                     enabled: vm.scheduleEnabledChoice, width: 170, height: 22,
+                                                     accessibilityName: "Scheduled days", onCurrentIndexChanged: vm.chooseScheduleDays)
+                                }
+                                HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                    Label(text: "Start", style: .body, flex: 1, selectable: false)
+                                    InputField(id: "preference-set-schedule-start", text: vm.scheduleStart, enabled: vm.scheduleEnabledChoice, width: 170, height: 22,
+                                               accessibilityName: "Schedule start time", onEdited: vm.scheduleStartEdited, onSubmit: vm.saveCalendarSetSchedule)
+                                }
+                                HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                    Label(text: "End", style: .body, flex: 1, selectable: false)
+                                    InputField(id: "preference-set-schedule-end", text: vm.scheduleEnd, enabled: vm.scheduleEnabledChoice, width: 170, height: 22,
+                                               accessibilityName: "Schedule end time", onEdited: vm.scheduleEndEdited, onSubmit: vm.saveCalendarSetSchedule)
+                                }
+                                Label(text: "Uses the display time zone while Daymark is running.", style: .description, selectable: false)
+                                Label(text: "Location-based activation is unavailable in this build.", style: .description, selectable: false)
+                                Label(id: "preference-set-schedule-error", text: vm.preferenceError, style: .description, selectable: false)
+                                HStack(spacing: Metric.space8) {
+                                    PushButton(id: "preference-set-schedule-cancel", text: "Cancel", onClick: vm.cancelCalendarSetSchedule)
+                                    PushButton(id: "preference-set-schedule-save", text: "Save rule", tone: .primary, onClick: vm.saveCalendarSetSchedule)
+                                }
+                              }
+                            } else {
+                            if (vm.calendarSetEditorOpen) {
+                              VStack(width: vm.contentWidth, spacing: Metric.space8, alignment: .leading) {
+                                Label(text: "Calendar set", style: .description, selectable: false)
+                                InputField(id: "preference-set-name", text: vm.calendarSetName, placeholder: "Set name", width: 400,
+                                           accessibilityName: "Calendar set name", onEdited: vm.calendarSetNameEdited)
+                                Label(text: "Included calendars", style: .body, selectable: false)
+                                for (calendar in vm.calendarSetCalendarRows, key: calendar.id, id: "preference-set-calendar-list", spacing: Metric.space4) {
+                                    CheckBox(id: "preference-set-calendar", text: calendar.label, checked: calendar.selected,
+                                             boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: callback(vm.calendarSetMemberAction(calendar.id)))
+                                }
+                                Label(text: "Included task lists", style: .body, selectable: false)
+                                for (task in vm.calendarSetTaskRows, key: task.id, id: "preference-set-task-list", spacing: Metric.space4) {
+                                    HStack(width: 400, spacing: Metric.space8) {
+                                        Label(text: task.label, style: .body, flex: 1, elideRight: true, selectable: false)
+                                        LabelButton(id: "preference-set-remove-task", text: "Remove", tone: .borderless,
+                                                    onClick: callback(vm.removeSetTaskAction(task.accountId, task.listId)))
+                                    }
+                                }
+                                PushButton(id: "preference-set-add-task", text: "Add task list", onClick: vm.openSetTaskListPicker)
+                                HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                    Label(text: "Default calendar", style: .body, flex: 1, selectable: false)
+                                    ListItemSelector(id: "preference-set-default-calendar", options: vm.setDefaultCalendarChoices, width: 170, height: 22,
+                                                     accessibilityName: "Set default calendar", onCurrentIndexChanged: vm.chooseSetDefaultCalendar)
+                                }
+                                HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                    Label(text: "Default task list", style: .body, flex: 1, selectable: false)
+                                    ListItemSelector(id: "preference-set-default-task", options: vm.setDefaultTaskChoices, width: 170, height: 22,
+                                                     accessibilityName: "Set default task list", onCurrentIndexChanged: vm.chooseSetDefaultTask)
+                                }
+                                if (vm.calendarSetChoicesLimited) {
+                                    Label(text: "Choose fewer included sources to see all default options.", style: .description, selectable: false)
+                                }
+                                Label(id: "preference-set-error", text: vm.preferenceError, style: .description, selectable: false)
+                                HStack(spacing: Metric.space8) {
+                                    PushButton(id: "preference-set-cancel", text: "Cancel", onClick: vm.cancelCalendarSet)
+                                    PushButton(id: "preference-set-save", text: "Save set", tone: .primary, onClick: vm.saveCalendarSet)
+                                }
+                              }
+                            } else {
+                            if (vm.calendarDetailOpen) {
+                              VStack(width: vm.contentWidth, spacing: Metric.space8, alignment: .leading) {
+                                LabelButton(id: "preference-calendar-detail-back", text: "Back", tone: .borderless, onClick: vm.closeCalendarDetail)
+                                Label(text: "Calendar details", style: .description, selectable: false)
+                                Label(text: "Name", style: .body, selectable: false)
+                                InputField(id: "preference-calendar-detail-name", text: vm.calendarDetailName, readOnly: !vm.calendarDetailEditable, width: 400, height: 22,
+                                           accessibilityName: "Calendar name", onEdited: vm.calendarDetailNameEdited)
+                                Label(text: "Account", style: .body, selectable: false)
+                                InputField(id: "preference-calendar-detail-owner", text: vm.calendarDetailOwner, readOnly: true, width: 400, height: 22,
+                                           accessibilityName: "Calendar account")
+                                Label(id: "preference-calendar-detail-access", text: vm.calendarDetailAccess, style: .body, selectable: false)
+                                if (vm.calendarDetailEditable) {
+                                  if (vm.calendarDeleteConfirmation) {
+                                   VStack(spacing: Metric.space8, alignment: .leading) {
+                                    Label(id: "preference-calendar-delete-message", text: vm.calendarDeleteMessage, style: .description, selectable: false)
+                                    Label(text: "This cannot be undone.", style: .description, selectable: false)
+                                    HStack(spacing: Metric.space8) {
+                                      PushButton(id: "preference-calendar-delete-cancel", text: "Cancel", onClick: vm.cancelCalendarDeletion)
+                                      PushButton(id: "preference-calendar-delete-confirm", text: "Delete calendar", tone: .primary, onClick: vm.confirmCalendarDeletion)
+                                    }
+                                   }
+                                  } else {
+                                    HStack(spacing: Metric.space8) {
+                                      PushButton(id: "preference-calendar-save", text: "Save name", tone: .primary, onClick: vm.saveCalendarDetail)
+                                      PushButton(id: "preference-calendar-delete", text: "Delete calendar", onClick: vm.requestCalendarDeletion)
+                                    }
+                                  }
+                                } else {
+                                 VStack(spacing: Metric.space8, alignment: .leading) {
+                                  Label(text: "Provider color", style: .body, selectable: false)
+                                  InputField(id: "preference-calendar-detail-color", text: vm.calendarDetailColor, readOnly: true, width: 400, height: 22,
+                                             accessibilityName: "Calendar provider color")
+                                  CheckBox(id: "preference-calendar-ignore-alerts", text: "Ignore alerts", checked: false, enabled: false,
+                                           boxSize: 17, framePadding: 0, motionEnabled: false)
+                                  Label(text: "Calendar alert overrides are unavailable in this build.", style: .description, selectable: false)
+                                 }
+                                }
+                                Label(id: "preference-calendar-detail-error", text: vm.preferenceError, style: .description, selectable: false)
+                              }
+                            } else {
+                            if (!vm.calendarCreateOpen) {
+                              VStack(width: vm.contentWidth, spacing: Metric.space12, alignment: .leading) {
+                                PushButton(id: "preference-new-calendar", text: vm.serverAccountsOnly ? "Add Daymark calendar" : "Add local calendar", onClick: vm.openPreferenceCalendarCreate)
+                                if (vm.backupRestoreConfirmation) {
+                                  VStack(spacing: Metric.space8, alignment: .leading) {
+                                    Label(id: "preference-restore-warning", text: vm.backupRestoreMessage, style: .description, elideRight: true, selectable: false)
+                                    Label(text: "Daymark calendars, items and preferences will be replaced.", style: .description, selectable: false)
+                                    Label(text: "This cannot be undone. Connected accounts are not changed.", style: .description, selectable: false)
+                                    HStack(spacing: Metric.space8) {
+                                      PushButton(id: "preference-restore-cancel", text: "Cancel", onClick: vm.cancelBackupRestore)
+                                      PushButton(id: "preference-restore-confirm", text: "Restore backup", tone: .primary, onClick: vm.confirmBackupRestore)
+                                    }
+                                  }
+                                } else {
+                                  HStack(spacing: Metric.space8) {
+                                    PushButton(id: "preference-backup", text: "Create backup", onClick: vm.chooseBackupDestination)
+                                    PushButton(id: "preference-restore", text: "Restore backup", onClick: vm.chooseBackupToRestore)
+                                  }
+                                }
+                                PushButton(id: "preference-connect-reminders", text: "Choose task lists", onClick: vm.openDefaultTaskList)
+                                HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                    Label(text: "Active set", style: .body, flex: 1, selectable: false)
+                                    ListItemSelector(id: "preference-active-set", options: vm.calendarSetChoices, width: 170, height: 22,
+                                                     accessibilityName: "Active calendar set", onCurrentIndexChanged: vm.chooseCalendarSet)
+                                }
+                                HStack(spacing: Metric.space8) {
+                                    PushButton(id: "preference-new-set", text: "New set", onClick: vm.openNewCalendarSet)
+                                    PushButton(id: "preference-edit-set", text: "Edit set", enabled: vm.hasActiveCalendarSet, onClick: vm.editCalendarSet)
+                                    PushButton(id: "preference-delete-set", text: "Delete set", enabled: vm.hasActiveCalendarSet, onClick: vm.deleteCalendarSet)
+                                }
+                                PushButton(id: "preference-set-activation", text: "Set activation", enabled: vm.hasActiveCalendarSet, onClick: vm.openCalendarSetSchedule)
+                                if (vm.activeCalendarSetEmpty) {
+                                    Label(id: "preference-empty-set", text: "No calendars or task lists are included in this set.", style: .description, selectable: false)
+                                }
+                                for (member in vm.calendarSetActiveRows, key: member.id, id: "preference-set-active-members", spacing: Metric.space4) {
+                                    Label(id: "preference-set-active-member", text: member.label, style: .body, selectable: false)
+                                }
+                                Label(text: "Location-based set activation is unavailable in this build.", style: .description, selectable: false)
+                                for (calendar in vm.localCalendars, key: calendar.id, id: "preference-local-calendars", spacing: Metric.space4) {
+                                    PushButton(id: "preference-local-calendar", text: calendar.label, accessibilityName: calendar.label, width: 400,
+                                               onClick: callback(vm.calendarDetailAction(calendar.id)))
+                                }
+                                for (calendar in vm.readOnlyCalendars, key: calendar.id, id: "preference-readonly-calendars", spacing: Metric.space4) {
+                                    PushButton(id: "preference-readonly-calendar", text: calendar.label, accessibilityName: calendar.label, width: 400,
+                                               onClick: callback(vm.calendarDetailAction(calendar.id)))
+                                }
+                                Label(id: "preference-calendar-error", text: vm.preferenceError, style: .description, selectable: false)
+                                if (vm.icsTransferOpen) {
+                                  VStack(width: vm.contentWidth, spacing: Metric.space8, alignment: .leading) {
+                                    Label(text: vm.icsExporting ? "Export calendar file" : "Import calendar file", style: .body, selectable: false)
+                                    ListItemSelector(id: "preference-ics-calendar", options: vm.icsCalendarChoices, currentIndex: vm.icsCalendarIndex,
+                                                     width: 400, height: 22, enabled: vm.icsHasDestination && !vm.icsWorking,
+                                                     accessibilityName: "ICS destination calendar", onCurrentIndexChanged: vm.chooseIcsCalendar)
+                                    Label(id: "preference-ics-preview", text: vm.icsPreviewMessage, style: .description, selectable: false)
+                                    if (vm.preferenceError != "") {
+                                      Label(id: "preference-ics-error", text: vm.preferenceError, style: .description, selectable: false)
+                                    }
+                                    HStack(spacing: Metric.space8) {
+                                      PushButton(id: "preference-ics-cancel", text: "Cancel", onClick: vm.cancelIcsTransfer)
+                                      PushButton(id: "preference-ics-choose", text: vm.icsExporting ? "Choose save location" : "Choose file", enabled: vm.icsHasDestination && !vm.icsWorking, onClick: vm.chooseIcsFile)
+                                      if (vm.icsPreviewReady) {
+                                        PushButton(id: "preference-ics-confirm", text: "Import", tone: .primary, onClick: vm.confirmIcsImport)
+                                      }
+                                    }
+                                  }
+                                } else {
+                                  HStack(spacing: Metric.space8) {
+                                    PushButton(id: "preference-import-ics", text: "Import calendar file", onClick: vm.openIcsImport)
+                                    PushButton(id: "preference-export-ics", text: "Export calendar file", onClick: vm.openIcsExport)
+                                  }
+                                }
+                              }
+                            } else {
+                              VStack(width: vm.contentWidth, spacing: Metric.space12, alignment: .leading) {
+                                Label(text: vm.serverAccountsOnly ? "New Daymark calendar" : "New local calendar", style: .description, selectable: false)
+                                InputField(id: "preference-calendar-name", text: vm.preferenceCalendarName, placeholder: "Calendar name", width: 400,
+                                           accessibilityName: vm.serverAccountsOnly ? "Daymark calendar name" : "Local calendar name", onEdited: vm.preferenceCalendarNameEdited, onSubmit: vm.savePreferenceCalendar)
+                                HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                    Label(text: "Color", style: .body, flex: 1, selectable: false)
+                                    ListItemSelector(id: "preference-calendar-color", options: vm.calendarColorLabels, currentIndex: vm.preferenceCalendarColor,
+                                                     width: 170, height: 22, accessibilityName: vm.serverAccountsOnly ? "Daymark calendar color" : "Local calendar color", onCurrentIndexChanged: vm.preferenceCalendarColorChosen)
+                                }
+                                Label(text: vm.serverAccountsOnly ? "Destination: Daymark" : "Destination: On device", style: .description, selectable: false)
+                                Label(id: "preference-calendar-create-error", text: vm.preferenceError, style: .description, selectable: false)
+                                HStack(spacing: Metric.space8) {
+                                    PushButton(id: "preference-calendar-cancel", text: "Cancel", onClick: vm.cancelPreferenceCalendarCreate)
+                                    PushButton(id: "preference-calendar-save", text: "Create calendar", tone: .primary, onClick: vm.savePreferenceCalendar)
+                                }
+                              }
+                            }
+                            }
+                            }
+                            }
+                          }
+                        }
+                        if (vm.showAvailability) {
+                          VStack(width: vm.contentWidth, spacing: Metric.space16, alignment: .leading) {
+                            Label(text: "Availability", style: .header, selectable: false)
+                            Label(id: "preference-free-time-description", text: vm.serverAccountsOnly ? "The calendar finds free time from Daymark calendars and connected accounts." : "The calendar finds free time from your connected and local calendars on this device.", style: .description, selectable: false)
+                          }
+                        }
+                        if (vm.showAdvanced) {
+                          VStack(width: vm.contentWidth, spacing: Metric.space16, alignment: .leading) {
+                            Label(text: "Advanced", style: .header, selectable: false)
+                            if (!vm.showAdvancedPrivacy) {
+                              VStack(spacing: Metric.space12, alignment: .leading) {
+                                HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                    Label(text: "Weekend days", style: .body, flex: 1, selectable: false)
+                                    ListItemSelector(id: "preference-weekend-days", options: vm.weekendDayLabels, currentIndex: vm.weekendDaysIndex,
+                                                     width: 220, height: 22, accessibilityName: "Weekend days", onCurrentIndexChanged: vm.chooseWeekendDays)
+                                }
+                                Label(text: "Time zones", style: .description, selectable: false)
+                                CheckBox(id: "preference-override-time-zone", text: "Override display time zone",
+                                         checked: vm.overrideTimeZoneChoice, boxSize: 17, framePadding: 0,
+                                         motionEnabled: false, onToggled: vm.overrideDisplayTimeZone)
+                                InputField(id: "preference-time-zone-search", text: vm.timeZoneSearch,
+                                           placeholder: "Search time zones", width: 400, height: 22,
+                                           enabled: vm.overrideTimeZoneChoice, accessibilityName: "Search time zones",
+                                           onEdited: vm.searchTimeZones)
+                                HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                    Label(text: "Display time zone", style: .body, flex: 1, selectable: false)
+                                    ListItemSelector(id: "preference-display-time-zone", options: vm.displayTimeZoneChoices,
+                                                     width: 220, height: 22, enabled: vm.overrideTimeZoneChoice,
+                                                     accessibilityName: "Display time zone", onCurrentIndexChanged: vm.chooseDisplayTimeZone)
+                                }
+                                LabelButton(id: "preference-privacy-updates", text: "Privacy and updates", tone: .borderless, onClick: vm.openPrivacyUpdates)
+                                CheckBox(id: "preference-additional-time-zone", text: "Show an additional time zone", checked: vm.additionalTimeZoneChoice,
+                                         boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.showAdditionalTimeZone)
+                                InputField(id: "preference-additional-time-zone-search", text: vm.additionalTimeZoneSearch,
+                                           placeholder: "Search additional time zones", width: 400, height: 22,
+                                           enabled: vm.additionalTimeZoneChoice, accessibilityName: "Search additional time zones",
+                                           onEdited: vm.searchAdditionalTimeZones)
+                                HStack(width: 400, height: 30, spacing: Metric.space8) {
+                                    Label(text: "Additional time zone", style: .body, flex: 1, selectable: false)
+                                    ListItemSelector(id: "preference-additional-time-zone-choice", options: vm.additionalTimeZoneChoices,
+                                                     width: 220, height: 22, enabled: vm.additionalTimeZoneChoice,
+                                                     accessibilityName: "Additional time zone", onCurrentIndexChanged: vm.chooseAdditionalTimeZone)
+                                }
+                                Label(text: "The extra axis follows the selected date. Unavailable hours are shown as —.", style: .description, selectable: false)
+                                CheckBox(id: "preference-favorite-time-zones", text: "Show favorite time zones in event details", checked: vm.showFavoriteTimeZonesChoice,
+                                         boxSize: 17, framePadding: 0, motionEnabled: false, onToggled: vm.showFavoriteTimeZones)
+                                LabelButton(id: "preference-manage-time-zones", text: "Manage time zones", tone: .borderless, onClick: vm.openFavoriteTimeZoneManager)
+                                if (vm.favoriteTimeZoneManagerOpen) {
+                                    VStack(width: 400, spacing: Metric.space8, alignment: .leading) {
+                                        Label(text: "Favorite time zones", style: .description, selectable: false)
+                                        InputField(id: "preference-favorite-time-zone-search", text: vm.favoriteTimeZoneSearch,
+                                                   placeholder: "Search time zones", width: 400, height: 22,
+                                                   accessibilityName: "Search favorite time zones", onEdited: vm.searchFavoriteTimeZones)
+                                        HStack(width: 400, spacing: Metric.space8) {
+                                            ListItemSelector(id: "preference-favorite-time-zone-choice", options: vm.favoriteTimeZoneChoices,
+                                                             width: 280, height: 22, accessibilityName: "Favorite time zone",
+                                                             onCurrentIndexChanged: vm.chooseFavoriteTimeZone)
+                                            PushButton(id: "preference-add-favorite-time-zone", text: "Add", onClick: vm.addFavoriteTimeZone)
+                                        }
+                                        for (favorite in vm.favoriteTimeZoneRows, key: favorite.id, id: "preference-favorite-time-zone-rows", spacing: Metric.space4) {
+                                            HStack(width: 400, spacing: Metric.space8) {
+                                                Label(text: favorite.id, style: .body, flex: 1, selectable: false)
+                                                PushButton(id: "preference-remove-favorite-time-zone", text: "Remove", accessibilityName: favorite.id,
+                                                           onClick: callback(vm.removeFavoriteTimeZoneAction(favorite.id)))
+                                            }
+                                        }
+                                        Label(id: "preference-favorite-error", text: vm.preferenceError, style: .description, selectable: false)
+                                        LabelButton(id: "preference-close-time-zones", text: "Done", tone: .borderless, onClick: vm.closeFavoriteTimeZoneManager)
+                                    }
+                                }
+                              }
+                            } else {
+                              VStack(spacing: Metric.space12, alignment: .leading) {
+                                LabelButton(id: "preference-advanced-back", text: "Back", tone: .borderless, onClick: vm.openAdvancedTimeZones)
+                                Label(text: "Privacy", style: .description, selectable: false)
+                                LabelButton(id: "preference-privacy-policy", text: "iisacc Privacy Policy", tone: .borderless, onClick: vm.openPrivacyPolicy)
+                                if (vm.privacyPolicyError != "") {
+                                    InputField(id: "preference-privacy-policy-error", text: vm.privacyPolicyError, readOnly: true,
+                                               multiline: true, wrapEnabled: true, width: 400, height: 48,
+                                               accessibilityName: "Privacy policy browser error")
+                                }
+                                CheckBox(text: "Send error reports", checked: false, enabled: false, boxSize: 17, framePadding: 0, motionEnabled: false)
+                                CheckBox(text: "Share anonymous system profile", checked: false, enabled: false, boxSize: 17, framePadding: 0, motionEnabled: false)
+                                Label(text: "Updates", style: .description, selectable: false)
+                                CheckBox(text: "Automatically check for updates", checked: false, enabled: false, boxSize: 17, framePadding: 0, motionEnabled: false)
+                                Label(text: "Diagnostics and update checks are not available in this build.", style: .description, selectable: false)
+                                PushButton(text: "Check for updates", enabled: false)
+                                PushButton(id: "preference-restore-defaults", text: "Restore defaults", onClick: vm.requestReset)
+                                Label(id: "preference-reset-error", text: vm.preferenceError, style: .description, selectable: false)
+                              }
+                            }
+                          }
+                        }
+                    }
+                }
+            }
+        }
+        Modal(id: "preference-sign-out-confirmation", open: vm.signOutConfirmation,
+              accessibilityName: "Confirm sign out", showIcon: false, primaryText: "",
+              minWidth: 440, maxWidth: 440, preferredWidth: 440, frameMinHeight: 190,
+              frameColor: Color.surfacePanel, frameCornerRadius: Metric.radius12,
+              backdropColor: Color.windowAlt, contentPadding: Metric.space24,
+              sectionSpacing: 0, motionEnabled: false, verticalOffset: 0, onCanceled: vm.cancelSignOut) {
+            VStack(width: 392, spacing: Metric.space12, alignment: .stretch) {
+                Label(text: vm.serverAccountsOnly && !vm.hasConnectedAccounts ? "Clear saved connections?" : "Sign out of connected accounts?", style: .title, selectable: false)
+                Label(text: vm.serverAccountsOnly ? "Connected accounts and saved credentials will be removed. Daymark calendars remain available." : "Connected accounts will be signed out. Local calendars remain open on this device.", style: .body, selectable: false)
+                HStack(spacing: Metric.space12) {
+                    Spacer()
+                    PushButton(id: "preference-sign-out-cancel", text: "Cancel", onClick: vm.cancelSignOut)
+                    PushButton(id: "preference-sign-out-confirm", text: vm.serverAccountsOnly && !vm.hasConnectedAccounts ? "Clear connections" : "Sign out", tone: .destructive, onClick: vm.confirmSignOut)
+                }
+            }
+        }
+        Modal(id: "preference-reset-confirmation", open: vm.resetConfirmation,
+              accessibilityName: "Restore default settings", showIcon: false, primaryText: "",
+              minWidth: 440, maxWidth: 440, preferredWidth: 440, frameMinHeight: 190,
+              frameColor: Color.surfacePanel, frameCornerRadius: Metric.radius12,
+              backdropColor: Color.windowAlt, contentPadding: Metric.space24,
+              sectionSpacing: 0, motionEnabled: false, verticalOffset: 0, onCanceled: vm.cancelReset) {
+            VStack(width: 392, spacing: Metric.space12, alignment: .stretch) {
+                Label(text: "Restore default settings?", style: .title, selectable: false)
+                Label(text: "Preferences will reset. Accounts and calendar data remain.", style: .body, selectable: false)
+                HStack(spacing: Metric.space12) {
+                    Spacer()
+                    PushButton(id: "preference-reset-cancel", text: "Cancel", onClick: vm.cancelReset)
+                    PushButton(id: "preference-reset-confirm", text: "Restore defaults", tone: .destructive, onClick: vm.confirmReset)
+                }
+            }
+        }
+        Modal(id: "preference-task-list-picker", open: vm.taskListPickerOpen,
+              accessibilityName: vm.taskListPickerTitle, showIcon: false, primaryText: "",
+              minWidth: 440, maxWidth: 440, preferredWidth: 440, frameMinHeight: 250,
+              frameColor: Color.surfacePanel, frameCornerRadius: Metric.radius12,
+              backdropColor: Color.windowAlt, contentPadding: Metric.space24,
+              sectionSpacing: 0, motionEnabled: false, verticalOffset: 0, onCanceled: vm.cancelDefaultTaskList) {
+            if (vm.taskListPickerOpen) {
+              VStack(width: 392, spacing: Metric.space12, alignment: .stretch) {
+                Label(id: "preference-task-list-title", text: vm.taskListPickerTitle, style: .title, selectable: false)
+                Label(text: "Select an account and its task list.", style: .description, selectable: false)
+                if (vm.remindersReadUnavailable) {
+                    Label(id: "preference-reminders-read-unavailable", text: "Choose a Reminders source to connect it to this calendar account.", style: .description, selectable: false)
+                }
+                ListItemSelector(id: "preference-task-account", options: vm.preferenceTaskAccounts, width: 392, height: 22,
+                                 accessibilityName: "Task list source", onCurrentIndexChanged: vm.choosePreferenceTaskAccount)
+                ListItemSelector(id: "preference-task-list", options: vm.preferenceTaskLists, width: 392, height: 22,
+                                 enabled: !vm.taskListLoading, accessibilityName: vm.taskListChoiceAccessibility, onCurrentIndexChanged: vm.choosePreferenceTaskList)
+                Label(id: "preference-task-list-message", text: vm.preferenceTaskListMessage, style: .description, selectable: false)
+                if (vm.remindersPermissionDenied) {
+                    PushButton(id: "preference-reminders-settings", text: "Open Reminders Privacy Settings", onClick: vm.openRemindersSettings)
+                }
+                if (vm.remindersSourceConnected) {
+                    PushButton(id: "preference-reminders-disconnect", text: "Disconnect Reminders source",
+                               enabled: !vm.taskListLoading, onClick: vm.disconnectReminderSource)
+                }
+                HStack(spacing: Metric.space12) {
+                    PushButton(id: "preference-task-list-retry", text: "Retry", enabled: !vm.taskListLoading, onClick: vm.retryPreferenceTaskLists)
+                    Spacer()
+                    PushButton(id: "preference-task-list-cancel", text: "Cancel", onClick: vm.cancelDefaultTaskList)
+                    PushButton(id: "preference-task-list-confirm", text: vm.taskListConfirmText, tone: .primary,
+                               enabled: vm.taskListCanConfirm, onClick: vm.confirmDefaultTaskList)
+                }
+              }
+            }
+        }
+    }
+}
